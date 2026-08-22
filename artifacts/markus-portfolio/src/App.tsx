@@ -381,15 +381,11 @@ function Projects({ onOpen }: { onOpen: (image: ProjectImage) => void }) {
               </span>
             </h1>
 
-            <p className="mt-8 max-w-2xl text-lg leading-8 text-[#355c55] sm:text-xl">
-              A custom embedded development board taken from schematic
-              capture through PCB layout, fabrication, and hardware
-              bring-up.
-            </p>
+      
 
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-xs text-[#4b6961]">
               {[
-                'Personal project',
+    
                 'Altium Designer',
                 'ESP32-S3-MINI',
               ].map((item) => (
@@ -428,10 +424,10 @@ function Projects({ onOpen }: { onOpen: (image: ProjectImage) => void }) {
           />
 
           <div className="max-w-xl">
-            <ProjectHeading number="01" label="Why I built it" />
+            <ProjectHeading number="01" />
 
             <h2 className="mt-8 text-4xl font-semibold tracking-[-0.045em] text-[#173c39]">
-              Learning beyond the dev board.
+              Why I built it
             </h2>
 
             <div className="mt-6 space-y-5 text-[17px] leading-8 text-[#355c55]">
@@ -463,14 +459,14 @@ function Projects({ onOpen }: { onOpen: (image: ProjectImage) => void }) {
             <div>
               <ProjectHeading
                 number="02"
-                label="Schematic design"
+          
                 dark
               />
             </div>
 
             <div>
               <h2 className="max-w-2xl text-4xl font-semibold tracking-[-0.045em] sm:text-5xl">
-                Building the system around the ESP32-S3.
+                Schematic design
               </h2>
 
               <p className="mt-7 max-w-2xl text-[17px] leading-8 text-[#c1d6c9]">
@@ -524,11 +520,11 @@ function Projects({ onOpen }: { onOpen: (image: ProjectImage) => void }) {
           className={`${layout.className} mx-auto max-w-[1360px] px-5 py-24 sm:px-8 sm:py-32 lg:px-16`}
         >
           <div className="grid gap-12 lg:grid-cols-[0.7fr_1.3fr] lg:gap-24">
-            <ProjectHeading number="03" label="PCB layout" />
+            <ProjectHeading number="03"  />
 
             <div>
               <h2 className="max-w-2xl text-4xl font-semibold tracking-[-0.045em] text-[#173c39] sm:text-5xl">
-                Turning the schematic into hardware.
+                PCB layout
               </h2>
 
               <p className="mt-7 max-w-2xl text-[17px] leading-8 text-[#355c55]">
@@ -575,12 +571,12 @@ function Projects({ onOpen }: { onOpen: (image: ProjectImage) => void }) {
           <div>
             <ProjectHeading
               number="04"
-              label="Bring-up"
+         
               dark
             />
 
             <h2 className="mt-8 text-4xl font-semibold tracking-[-0.045em] sm:text-5xl">
-              From CAD to a working board.
+              Physical product
             </h2>
 
             <p className="mt-7 text-[17px] leading-8 text-[#c1d6c9]">
