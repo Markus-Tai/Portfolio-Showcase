@@ -3,7 +3,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   ArrowDownRight,
   ArrowUpRight,
-  Check,
   ChevronRight,
   CircuitBoard,
   ExternalLink,
@@ -320,307 +319,97 @@ function ProjectCard({ title, image, href, wideImage = false, featured = false }
   );
 }
 
-function ProjectHeading({
-  number,
-  label,
-  dark = false,
-}: {
-  number: string;
-  label?: string;
-  dark?: boolean;
-}) {
-  return (
-    <div
-      className={`flex items-center gap-4 ${
-        dark ? 'text-[#a6c9b2]' : 'text-[#668079]'
-      }`}
-    >
-      <span className="font-mono text-xs">{number}</span>
+function Esp32Project({ onOpen }: { onOpen: (image: ProjectImage) => void }) {
+  const sectionClass = 'border-t border-[#c5d5c8] py-12 sm:py-16';
+  const headingClass = 'text-3xl font-bold tracking-tight sm:text-4xl';
+  const bodyClass = 'text-base leading-7 text-[#355c55]';
 
-      <span
-        className={`h-px w-12 ${
-          dark ? 'bg-[#66a48f]' : 'bg-[#b9c5b9]'
-        }`}
-      />
-
-      <span className="eyebrow">{label}</span>
-    </div>
-  );
-}
-
-function Projects({ onOpen }: { onOpen: (image: ProjectImage) => void }) {
-  const hero = useReveal();
-  const overview = useReveal();
-  const electrical = useReveal();
-  const layout = useReveal();
-  const bringup = useReveal();
-  const takeaway = useReveal();
+  function renderFigure(image: ProjectImage, className = 'aspect-[2/1]') {
+    return (
+      <figure className="min-w-0">
+        <ImageButton image={{ ...image, showOriginalLink: true }} onOpen={onOpen} className={className} />
+        <figcaption className="mt-3 text-sm text-[#4b6961]">{image.label}</figcaption>
+      </figure>
+    );
+  }
 
   return (
-    <section id="projects">
+    <article className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-16">
+      <header className="pb-12 pt-12 sm:pb-16 sm:pt-20">
+        <Link href="/projects" className="text-sm font-semibold text-[#20534e] underline underline-offset-4">All projects</Link>
+        <h1 className="mt-6 max-w-5xl text-5xl font-bold leading-[0.95] tracking-[-0.07em] sm:text-7xl">Custom ESP32-S3 Development Board</h1>
+      </header>
 
-      {/* ───────────── HERO ───────────── */}
-
-      <div className="mx-auto max-w-[1360px] px-5 pb-24 pt-28 sm:px-8 sm:pt-36 lg:px-16">
-        <div
-          ref={hero.ref}
-          className={`${hero.className} grid gap-12 lg:grid-cols-[0.7fr_1.3fr] lg:gap-24`}
-        >
-          <div>
-            <span className="eyebrow text-[#4b6961]">
-              Project / 02
-            </span>
-
-  
-          </div>
-
-          <div>
-            <h1 className="max-w-4xl text-5xl font-bold leading-[0.9] tracking-[-0.075em] text-[#173c39] sm:text-7xl">
-              Custom ESP32-S3
-              <br />
-              <span className="text-[#66a48f]">
-                Development Board
-              </span>
-            </h1>
-
-      
-
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-xs text-[#4b6961]">
-              {[
-    
-                'Altium Designer',
-                'ESP32-S3-MINI',
-              ].map((item) => (
-                <span
-                  key={item}
-                  className="font-mono uppercase tracking-[0.12em]"
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
-          </div>
+      <section className={sectionClass}>
+        <h2 className={headingClass}>Project Overview</h2>
+        <p className={`mt-5 max-w-3xl ${bodyClass}`}>
+          I built this custom ESP32-S3 development board to teach myself Altium Designer. I practiced schematic design and PCB layout, then tested the fabricated board with a 1.3-inch LCD.
+        </p>
+        <div className="mt-8 grid gap-6 sm:grid-cols-2">
+          {renderFigure(projectImages.model)}
+          {renderFigure(projectImages.layout)}
         </div>
+      </section>
 
-        <div className="mt-16">
-          <ImageButton
-            image={projectImages.hardware}
-            onOpen={onOpen}
-            className="aspect-[16/8]"
-          />
+      <section className={sectionClass}>
+        <h2 className={headingClass}>Summary</h2>
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          {[
+            { title: 'Hardware', items: ['ESP32-S3-MINI module', 'USB-C input and USB-to-UART communication', '5 V to 3.3 V regulation'] },
+            { title: 'Board Interfaces', items: ['Boot and reset controls', 'Status LEDs and debug header', '1.3-inch LCD interface'] },
+            { title: 'Project Work', items: ['Schematic design in Altium Designer', 'PCB placement, routing, and 3D review', 'Hardware bring-up with the LCD'] },
+          ].map(({ title, items }) => (
+            <section key={title} className="rounded-[1.4rem] border border-[#c5d5c8] bg-[#e5ece3] p-5">
+              <h3 className="text-lg font-semibold">{title}</h3>
+              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-[#355c55]">
+                {items.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </section>
+          ))}
         </div>
-      </div>
+      </section>
 
-
-      {/* ───────────── 01 — OVERVIEW ───────────── */}
-
-      <article className="border-t border-[#d4dbd1] bg-[#f6f3eb]">
-        <div
-          ref={overview.ref}
-          className={`${overview.className} mx-auto grid max-w-[1360px] items-center gap-12 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-2 lg:gap-24 lg:px-16`}
-        >
-          <ImageButton
-            image={projectImages.model}
-            onOpen={onOpen}
-            className="aspect-[1.3]"
-          />
-
-          <div className="max-w-xl">
-            <ProjectHeading number="01" />
-
-            <h2 className="mt-8 text-4xl font-semibold tracking-[-0.045em] text-[#173c39]">
-              Why I built it
-            </h2>
-
-            <div className="mt-6 space-y-5 text-[17px] leading-8 text-[#355c55]">
-              <p>
-                I wanted to understand what goes into building an
-                embedded system beyond working with an off-the-shelf
-                development board.
-              </p>
-
-              <p>
-                The goal was to take an ESP32-S3 design from an initial
-                schematic to a manufactured PCB and use it with a real
-                peripheral.
-              </p>
-            </div>
-          </div>
-        </div>
-      </article>
-
-
-      {/* ───────────── 02 — ELECTRICAL ───────────── */}
-
-      <article className="border-t border-[#38665f] bg-[#173c39] text-[#f6f3eb]">
-        <div
-          ref={electrical.ref}
-          className={`${electrical.className} mx-auto max-w-[1360px] px-5 py-24 sm:px-8 sm:py-32 lg:px-16`}
-        >
-          <div className="grid gap-12 lg:grid-cols-[0.7fr_1.3fr] lg:gap-24">
-            <div>
-              <ProjectHeading
-                number="02"
-          
-                dark
-              />
-            </div>
-
-            <div>
-              <h2 className="max-w-2xl text-4xl font-semibold tracking-[-0.045em] sm:text-5xl">
-                Schematic design
-              </h2>
-
-              <p className="mt-7 max-w-2xl text-[17px] leading-8 text-[#c1d6c9]">
-                The schematic brings together the circuitry needed
-                around the ESP32-S3, including USB-C power,
-                USB-to-UART communication, 5V-to-3.3V regulation,
-                boot and reset controls, status LEDs, an LCD
-                interface, and debug access.
-              </p>
-
-              <div className="mt-8 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-3">
-                {[
-                  'USB-C input',
-                  'USB to UART',
-                  '5V → 3V3',
-                  'Boot / Reset',
-                  'LCD interface',
-                  'Debug header',
-                ].map((label) => (
-                  <span
-                    key={label}
-                    className="flex items-center gap-2 text-xs text-[#a6c9b2]"
-                  >
-                    <Check
-                      size={14}
-                      className="text-[#66a48f]"
-                    />
-                    {label}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-16">
-            <ImageButton
-              image={projectImages.schematic}
-              onOpen={onOpen}
-              className="aspect-[16/8] ring-1 ring-[#7ea795]/30"
-            />
-          </div>
-        </div>
-      </article>
-
-
-      {/* ───────────── 03 — PCB LAYOUT ───────────── */}
-
-      <article className="border-t border-[#d4dbd1] bg-[#f6f3eb]">
-        <div
-          ref={layout.ref}
-          className={`${layout.className} mx-auto max-w-[1360px] px-5 py-24 sm:px-8 sm:py-32 lg:px-16`}
-        >
-          <div className="grid gap-12 lg:grid-cols-[0.7fr_1.3fr] lg:gap-24">
-            <ProjectHeading number="03"  />
-
-            <div>
-              <h2 className="max-w-2xl text-4xl font-semibold tracking-[-0.045em] text-[#173c39] sm:text-5xl">
-                PCB layout
-              </h2>
-
-              <p className="mt-7 max-w-2xl text-[17px] leading-8 text-[#355c55]">
-                Component placement and routing had to account for
-                power delivery, grounding, signal paths, connector
-                accessibility, and the ESP32 antenna keep-out area.
-                The 3D model provided another check of clearances,
-                component orientation, connectors, and silkscreen
-                before fabrication.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-16 grid gap-6 lg:grid-cols-2">
-            <ImageButton
-              image={projectImages.layout}
-              onOpen={onOpen}
-              className="aspect-[1.3]"
-            />
-
-            <ImageButton
-              image={projectImages.model}
-              onOpen={onOpen}
-              className="aspect-[1.3]"
-            />
-          </div>
-        </div>
-      </article>
-
-
-      {/* ───────────── 04 — BRING-UP ───────────── */}
-
-      <article className="border-t border-[#38665f] bg-[#173c39] text-[#f6f3eb]">
-        <div
-          ref={bringup.ref}
-          className={`${bringup.className} mx-auto grid max-w-[1360px] items-center gap-12 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-[1.1fr_0.9fr] lg:gap-24 lg:px-16`}
-        >
-          <ImageButton
-            image={projectImages.hardware}
-            onOpen={onOpen}
-            className="aspect-[1.3] ring-1 ring-[#7ea795]/30"
-          />
-
-          <div>
-            <ProjectHeading
-              number="04"
-         
-              dark
-            />
-
-            <h2 className="mt-8 text-4xl font-semibold tracking-[-0.045em] sm:text-5xl">
-              Physical product
-            </h2>
-
-            <p className="mt-7 text-[17px] leading-8 text-[#c1d6c9]">
-              After fabrication and assembly, the board was powered
-              and connected to a 1.3-inch LCD for testing. Getting the
-              display running provided an end-to-end check of the
-              design, from the schematic and PCB connections to the
-              hardware interface and firmware running on the ESP32-S3.
+      <section className={sectionClass}>
+        <h2 className={headingClass}>Design and Bring-Up</h2>
+        <div className="mt-6 divide-y divide-[#c5d5c8]">
+          <section className="py-6">
+            <h3 className="text-xl font-semibold tracking-tight">Schematic Design</h3>
+            <p className={`mt-3 max-w-3xl ${bodyClass}`}>
+              The schematic brings together USB-C power, USB-to-UART communication, 5 V to 3.3 V regulation, boot and reset controls, status LEDs, an LCD interface, and debug access.
             </p>
-          </div>
-        </div>
-      </article>
-
-
-      {/* ───────────── 05 — TAKEAWAYS ───────────── */}
-
-      <article className="border-t border-[#d4dbd1] bg-[#f6f3eb]">
-        <div
-          ref={takeaway.ref}
-          className={`${takeaway.className} mx-auto max-w-[1360px] px-5 py-24 sm:px-8 sm:py-32 lg:px-16`}
-        >
-          <ProjectHeading number="05" label="Takeaways" />
-
-          <div className="mt-10 grid gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-24">
-            <h2 className="max-w-md text-4xl font-semibold tracking-[-0.045em] text-[#173c39] sm:text-5xl">
-              The full board lifecycle.
-            </h2>
-
-            <div className="max-w-2xl space-y-5 text-[17px] leading-8 text-[#355c55]">
-              <p>
-                This project gave me my first experience taking a PCB through
-          the entire process, from the initial schematic to a working
-          physical board.
+          </section>
+          <section className="py-6">
+            <h3 className="text-xl font-semibold tracking-tight">PCB Layout</h3>
+            <p className={`mt-3 max-w-3xl ${bodyClass}`}>
+              Component placement and routing accounted for power delivery, grounding, signal paths, connector accessibility, and the ESP32 antenna keep-out area. I used the 3D model to check clearances, component orientation, connectors, and silkscreen before fabrication.
+            </p>
+          </section>
+          <section className="grid gap-6 py-6 md:grid-cols-2 md:gap-10">
+            <div>
+              <h3 className="text-xl font-semibold tracking-tight">Hardware Bring-Up</h3>
+              <p className={`mt-3 ${bodyClass}`}>
+                After fabrication and assembly, I powered the board and connected a 1.3-inch LCD. Getting the display running provided an end-to-end check of the PCB connections, hardware interface, and firmware running on the ESP32-S3.
               </p>
-
-        
             </div>
-          </div>
+            {renderFigure(projectImages.hardware, 'h-72 sm:h-96')}
+          </section>
         </div>
-      </article>
+      </section>
 
-    </section>
+      <section className={sectionClass}>
+        <h2 className={headingClass}>Schematic Overview</h2>
+        <div className="mt-6">
+          {renderFigure(projectImages.schematic)}
+        </div>
+      </section>
+
+      <section className={sectionClass}>
+        <h2 className={headingClass}>Takeaways</h2>
+        <p className={`mt-4 max-w-3xl ${bodyClass}`}>
+          This project gave me my first experience taking a PCB from the initial schematic to a working physical board.
+        </p>
+      </section>
+    </article>
   );
 }
 
@@ -684,7 +473,7 @@ function ProjectDetailPage({ bms = false }: { bms?: boolean }) {
     <div className="portfolio-shell min-h-[100dvh] text-[#173c39]">
       <Navbar />
       <main className="pt-24">
-        {bms ? <BmsProject ImageButton={ImageButton} onOpen={setSelectedImage} /> : <Projects onOpen={setSelectedImage} />}
+        {bms ? <BmsProject ImageButton={ImageButton} onOpen={setSelectedImage} /> : <Esp32Project onOpen={setSelectedImage} />}
       </main>
       <Footer />
       <Lightbox image={selectedImage} onClose={() => setSelectedImage(null)} />
