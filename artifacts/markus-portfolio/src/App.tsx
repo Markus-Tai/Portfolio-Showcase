@@ -17,7 +17,8 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
-import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
+import BmsProject, { bmsCover, bmsPath, bmsTitle, type ProjectImage } from '@/pages/bms-project';
+import { Link, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import schematicImage from '@assets/image-9c8f448d-ebc3-4d07-9ed9-de0a30a64cad_1787178496935.png';
 import layoutImage from '@assets/image-37d06da9-ab7d-445e-8187-565c1d2f5ef8_1787178501631.png';
 import modelImage from '@assets/image-1afcb48c-0b02-46d9-832c-f01ff533c470_1787178492486.png';
@@ -25,11 +26,7 @@ import hardwareImage from '@assets/image-66100a1c-b435-438e-a237-dc1894d93ecd_17
 
 const queryClient = new QueryClient();
 
-type ProjectImage = {
-  src: string;
-  alt: string;
-  label: string;
-};
+const espPath = '/projects/esp32-s3-development-board';
 
 const projectImages: Record<string, ProjectImage> = {
   schematic: {
@@ -103,23 +100,6 @@ function ImageButton({
   );
 }
 
-function ProjectLinkCard({ image }: { image: ProjectImage }) {
-  return (
-    <a
-      href="/projects"
-      className="image-frame group relative block w-full overflow-hidden rounded-[1.4rem] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#66a48f] focus-visible:ring-offset-4 focus-visible:ring-offset-[#f6f3eb]"
-      aria-label="View the Custom ESP32-S3 Development Board project"
-      data-testid="link-hero-board"
-    >
-      <img
-        src={image.src}
-        alt={image.alt}
-        className="block h-full w-full object-contain"
-      />
-    </a>
-  );
-}
-
 function Lightbox({ image, onClose }: { image: ProjectImage | null; onClose: () => void }) {
   useEffect(() => {
     if (!image) return;
@@ -155,9 +135,13 @@ function Lightbox({ image, onClose }: { image: ProjectImage | null; onClose: () 
       </button>
       <figure className="relative max-h-full max-w-6xl" onClick={(event) => event.stopPropagation()}>
         <img src={image.src} alt={image.alt} className="max-h-[82vh] w-auto max-w-full rounded-xl object-contain shadow-2xl" />
-        <figcaption className="mt-4 flex items-center justify-between text-xs text-[#dce9df]/75">
+        <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#dce9df]/75">
           <span className="font-mono uppercase tracking-[0.16em]">{image.label}</span>
-          <span>Press Esc to close</span>
+          {image.showOriginalLink ? (
+            <a href={image.src} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open full-resolution image</a>
+          ) : (
+            <span>Press Esc to close</span>
+          )}
         </figcaption>
       </figure>
     </div>
@@ -235,7 +219,7 @@ function Hero() {
             <span className="text-[#66a48f]">Markus.</span>
           </h1>
           <p className="mt-9 max-w-md text-lg leading-8 text-[#355c55] sm:text-xl">
-            I&apos;m a second-year Electrical Engineering student at UBC interested in hardware, embedded systems, and PCB design.
+            I&apos;m a second-year Electrical Engineering student at UBC interested in hardware and PCB design.
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-4">
             <a href="/projects" className="group inline-flex items-center gap-3 rounded-full bg-[#20534e] px-5 py-3.5 text-sm font-semibold text-[#f6f3eb] transition-transform hover:-translate-y-1" data-testid="link-hero-project">
@@ -269,7 +253,7 @@ function About() {
           <p>
             <p>
   I&apos;m a second-year Electrical Engineering student at UBC
-  interested in embedded systems, electronics, and PCB design. I
+  interested in electronics and PCB design. I
   enjoy learning through hands-on projects and turning ideas into
   working hardware.
 </p>
@@ -294,27 +278,45 @@ function HomeProjects() {
         <div>
           <span className="eyebrow text-[#4b6961]">Projects</span>
           <h2 className="mt-5 max-w-sm text-5xl font-bold leading-[0.92] tracking-[-0.07em] text-[#173c39] sm:text-6xl">Selected work.</h2>
-          <div className="mt-10 max-w-xl">
-            <div className="relative">
-              <div className="absolute -inset-5 -z-10 rounded-[2rem] bg-[#dce9df]/45 blur-2xl" />
-              <ProjectLinkCard image={projectImages.model} />
-              <div className="absolute -bottom-5 -left-3 rounded-2xl border border-[#b9c5b9]/60 bg-[#f6f3eb]/90 px-4 py-3 shadow-[0_12px_30px_rgba(31,58,54,0.08)] backdrop-blur-md sm:-left-5">
-                <span className="eyebrow text-[#668079]">Selected build</span>
-                <p className="mt-1 text-sm font-semibold tracking-[-0.02em] text-[#20534e]">Custom ESP32-S3 board</p>
-              </div>
-            </div>
-          </div>
+          <p className="mt-6 text-[18px] leading-8 text-[#355c55] sm:text-xl">
+            Cell monitoring and temperature sensing hardware for UBC Formula Electric’s 600 V accumulator.
+          </p>
+          <Link href="/projects" className="mt-6 inline-flex rounded-full bg-[#20534e] px-5 py-3.5 text-base font-semibold text-[#f6f3eb]" data-testid="link-home-projects">
+            All projects
+          </Link>
         </div>
         <div className="max-w-2xl">
-          <p className="text-[18px] leading-8 text-[#355c55] sm:text-xl">
-            A custom ESP32-S3 development board designed to power and communicate with an LCD module, then manufactured and tested.
-          </p>
-          <a href="/projects" className="group mt-8 inline-flex items-center gap-3 rounded-full bg-[#20534e] px-5 py-3.5 text-base font-semibold text-[#f6f3eb] transition-transform hover:-translate-y-1" data-testid="link-home-projects">
-            View project <ArrowUpRight size={17} strokeWidth={1.5} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
+          <ProjectCard title={bmsTitle} image={bmsCover} href={bmsPath} wideImage featured />
         </div>
       </div>
     </section>
+  );
+}
+
+function ProjectCard({ title, image, href, wideImage = false, featured = false }: {
+  title: string;
+  image: ProjectImage;
+  href: string;
+  wideImage?: boolean;
+  featured?: boolean;
+}) {
+  const Heading = featured ? 'h3' : 'h2';
+  return (
+    <Link href={href} className="group block rounded-[1.4rem] border border-[#b9c5b9] bg-[#f6f3eb] p-6 transition-colors hover:border-[#66a48f] focus-visible:ring-2 focus-visible:ring-[#66a48f] sm:p-8">
+      {featured && <span className="eyebrow mb-4 block text-[#4b6961]">Selected build</span>}
+      <div className={`overflow-hidden rounded-xl bg-[#e5ece3] ${wideImage ? 'aspect-[3/1]' : 'aspect-[2/1]'}`}>
+        <img
+          src={image.src}
+          alt={image.alt}
+          className={`h-full w-full ${wideImage ? 'object-cover object-[center_73%]' : 'object-contain'}`}
+          loading="lazy"
+        />
+      </div>
+      <Heading className="mt-5 flex items-start justify-between gap-4 text-2xl font-bold tracking-tight text-[#173c39]">
+        {title}
+        <ArrowUpRight className="shrink-0 text-[#20534e]" size={20} aria-hidden="true" />
+      </Heading>
+    </Link>
   );
 }
 
@@ -324,7 +326,7 @@ function ProjectHeading({
   dark = false,
 }: {
   number: string;
-  label: string;
+  label?: string;
   dark?: boolean;
 }) {
   return (
@@ -366,7 +368,7 @@ function Projects({ onOpen }: { onOpen: (image: ProjectImage) => void }) {
         >
           <div>
             <span className="eyebrow text-[#4b6961]">
-              Project / 01
+              Project / 02
             </span>
 
   
@@ -676,16 +678,32 @@ function Home() {
   );
 }
 
-function ProjectsPage() {
+function ProjectDetailPage({ bms = false }: { bms?: boolean }) {
   const [selectedImage, setSelectedImage] = useState<ProjectImage | null>(null);
   return (
     <div className="portfolio-shell min-h-[100dvh] text-[#173c39]">
       <Navbar />
       <main className="pt-24">
-        <Projects onOpen={setSelectedImage} />
+        {bms ? <BmsProject ImageButton={ImageButton} onOpen={setSelectedImage} /> : <Projects onOpen={setSelectedImage} />}
       </main>
       <Footer />
       <Lightbox image={selectedImage} onClose={() => setSelectedImage(null)} />
+    </div>
+  );
+}
+
+function ProjectsPage() {
+  return (
+    <div className="portfolio-shell min-h-[100dvh] text-[#173c39]">
+      <Navbar />
+      <main className="mx-auto min-h-[75vh] max-w-[1360px] px-5 pb-20 pt-36 sm:px-8 lg:px-16">
+        <h1 className="text-5xl font-bold tracking-[-0.07em] sm:text-7xl">Projects</h1>
+        <div className="mt-8 grid gap-5 md:grid-cols-2">
+          <ProjectCard title={bmsTitle} image={bmsCover} href={bmsPath} wideImage />
+          <ProjectCard title="Custom ESP32-S3 Development Board" image={projectImages.model} href={espPath} />
+        </div>
+      </main>
+      <Footer />
     </div>
   );
 }
@@ -696,6 +714,8 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/projects" component={ProjectsPage} />
+        <Route path={bmsPath}><ProjectDetailPage bms /></Route>
+        <Route path={espPath}><ProjectDetailPage /></Route>
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>
