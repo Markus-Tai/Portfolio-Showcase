@@ -425,13 +425,16 @@ function Contact() {
           </div>
           <div>
              <h2 className="max-w-3xl text-5xl font-bold leading-[0.9] tracking-[-0.075em] text-[#173c39] sm:text-7xl">Let&apos;s build<br /><span className="text-[#66a48f]">something.</span></h2>
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <a href="mailto:markust0112@gmail.com" className="group inline-flex items-center justify-between gap-8 rounded-full bg-[#20534e] px-5 py-4 text-sm font-semibold text-[#f6f3eb] transition-transform hover:-translate-y-1 sm:justify-start" data-testid="link-contact-email">
                 <span className="flex items-center gap-3"><Mail size={16} strokeWidth={1.5} /> markust0112@gmail.com</span>
                 <ArrowUpRight size={17} strokeWidth={1.5} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
               <a href="https://www.linkedin.com/in/markus-tai/" target="_blank" rel="noreferrer" className="group inline-flex items-center justify-between gap-8 rounded-full border border-[#a8bcb0] px-5 py-4 text-sm font-semibold text-[#20534e] transition-colors hover:border-[#20534e] sm:justify-start" data-testid="link-contact-linkedin">
                 LinkedIn <ExternalLink size={16} strokeWidth={1.5} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+              <a href="https://github.com/Markus-Tai" target="_blank" rel="noreferrer" className="group inline-flex items-center justify-between gap-8 rounded-full border border-[#a8bcb0] px-5 py-4 text-sm font-semibold text-[#20534e] transition-colors hover:border-[#20534e] sm:justify-start" data-testid="link-contact-github">
+                GitHub <ExternalLink size={16} strokeWidth={1.5} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
             </div>
           </div>
