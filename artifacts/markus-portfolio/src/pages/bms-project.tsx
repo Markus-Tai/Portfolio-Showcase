@@ -55,7 +55,7 @@ const summary = [
   },
   {
     title: 'Key Design Changes',
-    items: ['External MOSFET cell-balancing circuitry', 'Increased balancing current target', 'Removal of emeter signals', 'Thermistor multiplexing revisions', 'Open-wire detection revisions', 'isoSPI filtering revisions', 'Connector and PCB layout updates'],
+    items: ['External MOSFET cell-balancing circuitry', 'Increased balancing current target', 'Removal of emeter signals', 'Revised thermistor multiplexing to enable open-wire detection', 'isoSPI filtering revisions', 'Connector and PCB layout updates'],
   },
   {
     title: 'My Contributions',
