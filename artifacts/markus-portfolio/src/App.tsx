@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   ArrowDownRight,
@@ -302,7 +302,7 @@ function HomeProjects() {
           <p className="mt-6 text-[18px] leading-8 text-[#355c55] sm:text-xl">
             Cell monitoring and temperature sensing hardware for UBC Formula Electric’s 600 V accumulator.
           </p>
-          <Link href="/projects" className="mt-6 inline-flex rounded-full bg-[#20534e] px-5 py-3.5 text-base font-semibold text-[#f6f3eb]" data-testid="link-home-projects">
+          <Link href="/projects" className="project-card-spotlight mt-6 inline-flex rounded-full bg-[#20534e] px-5 py-3.5 text-base font-semibold text-[#f6f3eb] focus-visible:ring-2 focus-visible:ring-[#66a48f] focus-visible:ring-offset-2" onPointerMove={moveSpotlight} data-testid="link-home-projects">
             All projects
           </Link>
         </div>
@@ -312,6 +312,14 @@ function HomeProjects() {
       </div>
     </section>
   );
+}
+
+function moveSpotlight(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType !== 'mouse') return;
+  const link = event.currentTarget;
+  const bounds = link.getBoundingClientRect();
+  link.style.setProperty('--spotlight-x', `${event.clientX - bounds.left}px`);
+  link.style.setProperty('--spotlight-y', `${event.clientY - bounds.top}px`);
 }
 
 function ProjectCard({ title, image, href, wideImage = false, featured = false }: {
@@ -326,13 +334,7 @@ function ProjectCard({ title, image, href, wideImage = false, featured = false }
     <Link
       href={href}
       className="project-card-spotlight group block rounded-[1.4rem] border border-[#b9c5b9] bg-[#f6f3eb] p-6 transition-colors hover:border-[#66a48f] focus-visible:ring-2 focus-visible:ring-[#66a48f] sm:p-8"
-      onPointerMove={(event) => {
-        if (event.pointerType !== 'mouse') return;
-        const card = event.currentTarget;
-        const bounds = card.getBoundingClientRect();
-        card.style.setProperty('--spotlight-x', `${event.clientX - bounds.left}px`);
-        card.style.setProperty('--spotlight-y', `${event.clientY - bounds.top}px`);
-      }}
+      onPointerMove={moveSpotlight}
     >
       {featured && <span className="eyebrow mb-4 block text-[#4b6961]">Selected build</span>}
       <div className={`overflow-hidden rounded-xl bg-[#e5ece3] ${wideImage ? 'aspect-[3/1]' : 'aspect-[2/1]'}`}>
