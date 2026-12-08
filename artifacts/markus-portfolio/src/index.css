@@ -107,18 +107,24 @@
   --input: 174 12% 25%;
   --ring: 162 41% 48%;
 }
-@media (max-width: 767px) {
-  .hero-reveal {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
 @layer base {
   * { @apply border-border; }
   body { @apply font-sans antialiased bg-background text-foreground; }
 }
 
 html { scroll-behavior: smooth; }
+html.lenis { scroll-behavior: auto; }
+
+/* Pointer-following highlight inspired by React Bits Spotlight Card. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project-card-spotlight:hover {
+    background-image: radial-gradient(
+      16rem circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
+      rgb(102 164 143 / 22%),
+      transparent
+    );
+  }
+}
 body { min-width: 320px; background: #f6f3eb; }
 ::selection { color: #f6f3eb; background: #20534e; }
 

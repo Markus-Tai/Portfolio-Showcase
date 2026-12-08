@@ -202,12 +202,34 @@ function Navbar() {
 }
 
 function Hero() {
-  const reveal = useReveal();
+  const intro = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = intro.current;
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    if (!root || !motion.matches || window.location.hash) return;
+
+    let active = true;
+    let animation: { revert: () => void } | undefined;
+    void import('gsap').then(({ gsap }) => {
+      if (!active) return;
+      const media = gsap.matchMedia();
+      animation = media;
+      media.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from(root.children, { opacity: 0.65, y: 12, duration: 0.45, stagger: 0.07, ease: 'power2.out', clearProps: 'opacity,transform' });
+      });
+    });
+
+    return () => {
+      active = false;
+      animation?.revert();
+    };
+  }, []);
   return (
     <section id="top" className="relative mx-auto flex min-h-[100svh] max-w-[1360px] flex-col justify-center px-5 pb-16 pt-28 sm:px-8 sm:pb-20 lg:min-h-[760px] lg:justify-end lg:px-16 lg:pb-24">
       <div className="hero-grid pointer-events-none absolute inset-0 -z-0 opacity-70" />
       <div className="relative z-10">
-        <div ref={reveal.ref} className={`${reveal.className} hero-reveal`}>
+        <div ref={intro}>
           <div className="mb-8 flex items-center gap-3 text-[#668079]">
             <span className="h-px w-9 bg-[#66a48f]" />
             <span className="eyebrow">Electrical engineering</span>
@@ -301,7 +323,17 @@ function ProjectCard({ title, image, href, wideImage = false, featured = false }
 }) {
   const Heading = featured ? 'h3' : 'h2';
   return (
-    <Link href={href} className="group block rounded-[1.4rem] border border-[#b9c5b9] bg-[#f6f3eb] p-6 transition-colors hover:border-[#66a48f] focus-visible:ring-2 focus-visible:ring-[#66a48f] sm:p-8">
+    <Link
+      href={href}
+      className="project-card-spotlight group block rounded-[1.4rem] border border-[#b9c5b9] bg-[#f6f3eb] p-6 transition-colors hover:border-[#66a48f] focus-visible:ring-2 focus-visible:ring-[#66a48f] sm:p-8"
+      onPointerMove={(event) => {
+        if (event.pointerType !== 'mouse') return;
+        const card = event.currentTarget;
+        const bounds = card.getBoundingClientRect();
+        card.style.setProperty('--spotlight-x', `${event.clientX - bounds.left}px`);
+        card.style.setProperty('--spotlight-y', `${event.clientY - bounds.top}px`);
+      }}
+    >
       {featured && <span className="eyebrow mb-4 block text-[#4b6961]">Selected build</span>}
       <div className={`overflow-hidden rounded-xl bg-[#e5ece3] ${wideImage ? 'aspect-[3/1]' : 'aspect-[2/1]'}`}>
         <img
@@ -456,6 +488,31 @@ function Footer() {
 }
 
 function Home() {
+  useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    let active = true;
+    let scroller: { destroy: () => void } | undefined;
+
+    function syncScrolling() {
+      scroller?.destroy();
+      scroller = undefined;
+      if (!motion.matches) return;
+      void import('lenis').then(({ default: Lenis }) => {
+        if (active && motion.matches && !scroller) {
+          scroller = new Lenis({ autoRaf: true, anchors: true, syncTouch: false });
+        }
+      });
+    }
+
+    syncScrolling();
+    motion.addEventListener('change', syncScrolling);
+    return () => {
+      active = false;
+      motion.removeEventListener('change', syncScrolling);
+      scroller?.destroy();
+    };
+  }, []);
+
   return (
     <div className="portfolio-shell min-h-[100dvh] text-[#173c39]">
       <Navbar />
