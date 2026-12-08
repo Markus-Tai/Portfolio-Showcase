@@ -90,7 +90,7 @@ function ImageButton({
   return (
     <button
       type="button"
-      className={`image-frame group relative block w-full overflow-hidden rounded-[1.4rem] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#66a48f] focus-visible:ring-offset-4 focus-visible:ring-offset-[#f6f3eb] ${className}`}
+      className={`image-frame group relative block w-full cursor-zoom-in overflow-hidden rounded-[1.4rem] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#66a48f] focus-visible:ring-offset-4 focus-visible:ring-offset-[#f6f3eb] ${className}`}
       onClick={() => {
         if (thumbnail.current) onOpen(image, thumbnail.current);
       }}
@@ -344,19 +344,19 @@ function About() {
         </h2>
 
         <div className="mt-8 max-w-2xl space-y-5 text-[17px] leading-8 text-[#355c55] sm:text-[18px]">
-          <p>
-            <p>
-  I&apos;m a second-year Electrical Engineering student at UBC
-  interested in electronics and PCB design. I
-  enjoy learning through hands-on projects and turning ideas into
-  working hardware.
-</p>
-<div className="my-5 h-px w-16 bg-[#9fb5ad]" />
-<p>
-  Recently, I&apos;ve been exploring these areas through PCB design, while taking on new challenges that push me
-  beyond what I already know. Outside of engineering, I spend a lot
-  of my time at the gym and playing sports.
-</p>
+          <p className="about-paragraph">
+            <span className="cursor-text">
+              I&apos;m a second-year Electrical Engineering student at UBC interested in electronics and PCB design.
+              I enjoy learning through hands-on projects and turning ideas into working hardware.
+            </span>
+          </p>
+          <div className="my-5 h-px w-16 bg-[#9fb5ad]" />
+          <p className="about-paragraph">
+            <span className="cursor-text">
+              Recently, I&apos;ve been exploring these areas through PCB design, while taking on new challenges that
+              push me beyond what I already know. Outside of engineering, I spend a lot of my time at the gym
+              and playing sports.
+            </span>
           </p>
         </div>
       </div>
@@ -420,7 +420,7 @@ function ProjectCard({ title, image, href, wideImage = false, featured = false }
       </div>
       <Heading className="mt-5 flex items-start justify-between gap-4 text-2xl font-bold tracking-tight text-[#173c39]">
         {title}
-        <span className={`shrink-0 text-[#20534e] ${href === bmsPath ? 'project-arrow-hover' : ''}`} aria-hidden="true">
+        <span className="project-arrow-hover shrink-0 text-[#20534e]" aria-hidden="true">
           <ArrowUpRight size={20} />
         </span>
       </Heading>
