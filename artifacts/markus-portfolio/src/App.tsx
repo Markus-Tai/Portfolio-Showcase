@@ -443,6 +443,10 @@ function Esp32Project({ onOpen }: { onOpen: OpenProjectImage }) {
       <header className="pb-12 pt-12 sm:pb-16 sm:pt-20">
         <Link href="/projects" className="text-sm font-semibold text-[#20534e] underline underline-offset-4">All projects</Link>
         <h1 className="mt-6 max-w-5xl text-5xl font-bold leading-[0.95] tracking-[-0.07em] sm:text-7xl">Custom ESP32-S3 Development Board</h1>
+        <dl className="mt-8">
+          <dt className="font-mono text-sm uppercase text-[#4b6961]">Duration</dt>
+          <dd className="mt-1 font-semibold">June 2026 – August 2026</dd>
+        </dl>
       </header>
 
       <section className={sectionClass}>
