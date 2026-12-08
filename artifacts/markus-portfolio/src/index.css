@@ -117,6 +117,25 @@ html.lenis { scroll-behavior: auto; }
 
 /* Pointer-following highlight inspired by React Bits Spotlight Card. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project-arrow-hover {
+    position: relative;
+  }
+
+  .project-arrow-hover::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+
+  .project-arrow-hover > svg {
+    pointer-events: none;
+    transition: transform 180ms ease;
+  }
+
+  .project-arrow-hover:hover > svg {
+    transform: translateY(-3px);
+  }
+
   .project-card-spotlight:hover {
     background-image: radial-gradient(
       16rem circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%),

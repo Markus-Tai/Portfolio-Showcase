@@ -302,7 +302,7 @@ function HomeProjects() {
           <p className="mt-6 text-[18px] leading-8 text-[#355c55] sm:text-xl">
             Cell monitoring and temperature sensing hardware for UBC Formula Electric’s 600 V accumulator.
           </p>
-          <Link href="/projects" className="project-card-spotlight mt-6 inline-flex rounded-full bg-[#20534e] px-5 py-3.5 text-base font-semibold text-[#f6f3eb] focus-visible:ring-2 focus-visible:ring-[#66a48f] focus-visible:ring-offset-2" onPointerMove={moveSpotlight} data-testid="link-home-projects">
+          <Link href="/projects" className="mt-6 inline-flex rounded-full bg-[#20534e] px-5 py-3.5 text-base font-semibold text-[#f6f3eb] motion-safe:transition-transform motion-safe:hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-[#66a48f] focus-visible:ring-offset-2" data-testid="link-home-projects">
             All projects
           </Link>
         </div>
@@ -347,7 +347,9 @@ function ProjectCard({ title, image, href, wideImage = false, featured = false }
       </div>
       <Heading className="mt-5 flex items-start justify-between gap-4 text-2xl font-bold tracking-tight text-[#173c39]">
         {title}
-        <ArrowUpRight className="shrink-0 text-[#20534e]" size={20} aria-hidden="true" />
+        <span className={`shrink-0 text-[#20534e] ${href === bmsPath ? 'project-arrow-hover' : ''}`} aria-hidden="true">
+          <ArrowUpRight size={20} />
+        </span>
       </Heading>
     </Link>
   );
