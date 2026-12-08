@@ -303,10 +303,6 @@ function Hero() {
       <div className="hero-grid pointer-events-none absolute inset-0 -z-0 opacity-70" />
       <div className="relative z-10">
         <div ref={intro}>
-          <div className="mb-8 flex items-center gap-3 text-[#668079]">
-            <span className="h-px w-9 bg-[#66a48f]" />
-            <span className="eyebrow">Electrical engineering</span>
-          </div>
           <h1 className="max-w-4xl text-[clamp(3.9rem,11vw,9.2rem)] font-extrabold leading-[0.86] tracking-[-0.085em] text-[#173c39]">
             Hey, I&apos;m
             <br />
