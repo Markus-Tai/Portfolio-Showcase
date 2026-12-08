@@ -14,6 +14,7 @@ export const bmsTitle = 'BMS Cell Monitoring Modules & Thermistor';
 export const bmsPath = '/projects/bms-cell-monitoring-modules-thermistor';
 
 export type ProjectImage = { src: string; alt: string; label: string; showOriginalLink?: boolean };
+export type OpenProjectImage = (image: ProjectImage, thumbnail: HTMLImageElement) => void;
 export const bmsCover: ProjectImage = {
   src: moduleRender,
   alt: '3D render of the UBC Formula Electric cell monitoring module',
@@ -119,8 +120,8 @@ const headingClass = 'text-3xl font-bold tracking-tight sm:text-4xl';
 const bodyClass = 'text-base leading-7 text-[#355c55]';
 
 export default function BmsProject({ ImageButton, onOpen }: {
-  ImageButton: ComponentType<{ image: ProjectImage; onOpen: (image: ProjectImage) => void; className?: string }>;
-  onOpen: (image: ProjectImage) => void;
+  ImageButton: ComponentType<{ image: ProjectImage; onOpen: OpenProjectImage; className?: string }>;
+  onOpen: OpenProjectImage;
 }) {
   function renderFigure({ file, caption }: Figure, fullWidth = false) {
     const src = suppliedImages[file] ?? images[`../assets/bms/${file}.png`];

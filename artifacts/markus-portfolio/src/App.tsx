@@ -1,4 +1,6 @@
-import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type PointerEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { Flip } from 'gsap/Flip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   ArrowDownRight,
@@ -16,7 +18,7 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
-import BmsProject, { bmsCover, bmsPath, bmsTitle, type ProjectImage } from '@/pages/bms-project';
+import BmsProject, { bmsCover, bmsPath, bmsTitle, type OpenProjectImage, type ProjectImage } from '@/pages/bms-project';
 import { Link, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import schematicImage from '@assets/image-9c8f448d-ebc3-4d07-9ed9-de0a30a64cad_1787178496935.png';
 import layoutImage from '@assets/image-37d06da9-ab7d-445e-8187-565c1d2f5ef8_1787178501631.png';
@@ -73,24 +75,29 @@ function useReveal() {
   return { ref, className: visible ? 'reveal is-visible' : 'reveal' };
 }
 
+gsap.registerPlugin(Flip);
+
 function ImageButton({
   image,
   onOpen,
   className = '',
 }: {
   image: ProjectImage;
-  onOpen: (image: ProjectImage) => void;
+  onOpen: OpenProjectImage;
   className?: string;
 }) {
+  const thumbnail = useRef<HTMLImageElement>(null);
   return (
     <button
       type="button"
       className={`image-frame group relative block w-full overflow-hidden rounded-[1.4rem] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#66a48f] focus-visible:ring-offset-4 focus-visible:ring-offset-[#f6f3eb] ${className}`}
-      onClick={() => onOpen(image)}
+      onClick={() => {
+        if (thumbnail.current) onOpen(image, thumbnail.current);
+      }}
       data-testid={`button-expand-${image.label.toLowerCase().replaceAll(' ', '-')}`}
       aria-label={`Expand ${image.label}`}
     >
-      <img src={image.src} alt={image.alt} className="block h-full w-full object-contain" loading="lazy" />
+      <img ref={thumbnail} src={image.src} alt={image.alt} className="block h-full w-full object-contain" loading="lazy" />
       <span className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between rounded-full border border-white/30 bg-[#173c39]/75 px-4 py-2 text-[11px] text-[#f6f3eb] opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
         <span className="font-mono uppercase tracking-[0.12em]">{image.label}</span>
         <Maximize2 size={14} strokeWidth={1.5} />
@@ -99,33 +106,101 @@ function ImageButton({
   );
 }
 
-function Lightbox({ image, onClose }: { image: ProjectImage | null; onClose: () => void }) {
+type ImageSelection = { image: ProjectImage; thumbnail: HTMLImageElement };
+
+function Lightbox({ selection, onClose }: { selection: ImageSelection | null; onClose: () => void }) {
+  const overlay = useRef<HTMLDivElement>(null);
+  const expanded = useRef<HTMLImageElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const transition = useRef<gsap.core.Timeline | null>(null);
+  const image = selection?.image;
+
+  useLayoutEffect(() => {
+    const dialog = overlay.current;
+    const target = expanded.current;
+    if (!selection || !dialog || !target || !selection.thumbnail.naturalWidth) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const context = gsap.context(() => {
+      const thumbnail = selection.thumbnail;
+      const bounds = thumbnail.getBoundingClientRect();
+      const ratio = Math.min(bounds.width / thumbnail.naturalWidth, bounds.height / thumbnail.naturalHeight);
+      const width = thumbnail.naturalWidth * ratio;
+      const height = thumbnail.naturalHeight * ratio;
+
+      // Match the painted image inside the object-contain thumbnail.
+      const source = document.createElement('div');
+      Object.assign(source.style, {
+        position: 'fixed',
+        visibility: 'hidden',
+        left: `${bounds.left + (bounds.width - width) / 2}px`,
+        top: `${bounds.top + (bounds.height - height) / 2}px`,
+        width: `${width}px`,
+        height: `${height}px`,
+      });
+      document.body.append(source);
+      const start = Flip.fit(target, source, { scale: true, getVars: true });
+      source.remove();
+
+      if (!start) return;
+      transition.current = gsap.timeline()
+        .from(dialog, { opacity: 0, duration: 0.18, ease: 'power1.out' }, 0)
+        .from(target, { ...start, duration: 0.28, ease: 'power2.out' }, 0);
+    }, dialog);
+    return () => {
+      transition.current = null;
+      context.revert();
+    };
+  }, [selection]);
+
+  const closeViewer = useCallback(() => {
+    const animation = transition.current;
+    if (
+      !animation || animation.time() === 0 ||
+      !selection?.thumbnail.isConnected ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      onClose();
+      return;
+    }
+    animation.eventCallback('onReverseComplete', onClose).reverse();
+  }, [onClose, selection]);
+
   useEffect(() => {
-    if (!image) return;
+    if (!selection) return;
+    const trigger = selection.thumbnail.closest('button');
+    const previousOverflow = document.body.style.overflow;
+    closeButton.current?.focus({ preventScroll: true });
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') closeViewer();
     };
     document.addEventListener('keydown', onKeyDown);
     document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
+      trigger?.focus({ preventScroll: true });
     };
-  }, [image, onClose]);
+  }, [selection, closeViewer]);
 
   if (!image) return null;
   return (
     <div
-      className="lightbox-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#102e2b]/90 p-4 backdrop-blur-xl sm:p-10"
+      ref={overlay}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#102e2b]/90 p-4 backdrop-blur-xl sm:p-10"
       role="dialog"
       aria-modal="true"
       aria-label={`${image.label} expanded view`}
-      onClick={onClose}
+      onClick={closeViewer}
       data-testid="lightbox-overlay"
     >
       <button
+        ref={closeButton}
         type="button"
-        onClick={onClose}
+        onClick={(event) => {
+          event.stopPropagation();
+          closeViewer();
+        }}
         className="absolute right-5 top-5 z-10 rounded-full border border-[#dce9df]/30 bg-[#173c39]/80 p-3 text-[#f6f3eb] transition-colors hover:bg-[#66a48f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dce9df]"
         aria-label="Close expanded image"
         data-testid="button-close-lightbox"
@@ -133,7 +208,14 @@ function Lightbox({ image, onClose }: { image: ProjectImage | null; onClose: () 
         <X size={19} strokeWidth={1.5} />
       </button>
       <figure className="relative max-h-full max-w-6xl" onClick={(event) => event.stopPropagation()}>
-        <img src={image.src} alt={image.alt} className="max-h-[82vh] w-auto max-w-full rounded-xl object-contain shadow-2xl" />
+        <img
+          ref={expanded}
+          src={image.src}
+          alt={image.alt}
+          width={selection.thumbnail.naturalWidth || undefined}
+          height={selection.thumbnail.naturalHeight || undefined}
+          className="h-auto max-h-[82vh] w-auto max-w-full rounded-xl object-contain shadow-2xl"
+        />
         <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#dce9df]/75">
           <span className="font-mono uppercase tracking-[0.16em]">{image.label}</span>
           {image.showOriginalLink ? (
@@ -209,21 +291,12 @@ function Hero() {
     const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
     if (!root || !motion.matches || window.location.hash) return;
 
-    let active = true;
-    let animation: { revert: () => void } | undefined;
-    void import('gsap').then(({ gsap }) => {
-      if (!active) return;
-      const media = gsap.matchMedia();
-      animation = media;
-      media.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from(root.children, { opacity: 0.65, y: 12, duration: 0.45, stagger: 0.07, ease: 'power2.out', clearProps: 'opacity,transform' });
-      });
+    const media = gsap.matchMedia();
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.from(root.children, { opacity: 0.65, y: 12, duration: 0.45, stagger: 0.07, ease: 'power2.out', clearProps: 'opacity,transform' });
     });
 
-    return () => {
-      active = false;
-      animation?.revert();
-    };
+    return () => media.revert();
   }, []);
   return (
     <section id="top" className="relative mx-auto flex min-h-[100svh] max-w-[1360px] flex-col justify-center px-5 pb-16 pt-28 sm:px-8 sm:pb-20 lg:min-h-[760px] lg:justify-end lg:px-16 lg:pb-24">
@@ -355,7 +428,7 @@ function ProjectCard({ title, image, href, wideImage = false, featured = false }
   );
 }
 
-function Esp32Project({ onOpen }: { onOpen: (image: ProjectImage) => void }) {
+function Esp32Project({ onOpen }: { onOpen: OpenProjectImage }) {
   const sectionClass = 'border-t border-[#c5d5c8] py-12 sm:py-16';
   const headingClass = 'text-3xl font-bold tracking-tight sm:text-4xl';
   const bodyClass = 'text-base leading-7 text-[#355c55]';
@@ -532,15 +605,17 @@ function Home() {
 }
 
 function ProjectDetailPage({ bms = false }: { bms?: boolean }) {
-  const [selectedImage, setSelectedImage] = useState<ProjectImage | null>(null);
+  const [selection, setSelection] = useState<ImageSelection | null>(null);
+  const openImage: OpenProjectImage = (image, thumbnail) => setSelection({ image, thumbnail });
+  const closeImage = useCallback(() => setSelection(null), []);
   return (
     <div className="portfolio-shell min-h-[100dvh] text-[#173c39]">
       <Navbar />
       <main className="pt-24">
-        {bms ? <BmsProject ImageButton={ImageButton} onOpen={setSelectedImage} /> : <Esp32Project onOpen={setSelectedImage} />}
+        {bms ? <BmsProject ImageButton={ImageButton} onOpen={openImage} /> : <Esp32Project onOpen={openImage} />}
       </main>
       <Footer />
-      <Lightbox image={selectedImage} onClose={() => setSelectedImage(null)} />
+      <Lightbox selection={selection} onClose={closeImage} />
     </div>
   );
 }
