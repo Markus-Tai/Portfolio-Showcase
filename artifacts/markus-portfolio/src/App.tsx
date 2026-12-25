@@ -1,14 +1,12 @@
-import { type PointerEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { Flip } from 'gsap/Flip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   ArrowDownRight,
   ArrowUpRight,
-  ChevronRight,
-  CircuitBoard,
+  Mail,
   ExternalLink,
-  Mail, 
   Maximize2,
   Menu,
   MoveUpRight,
@@ -23,6 +21,10 @@ import { Link, Route, Switch, useLocation, Router as WouterRouter } from 'wouter
 import schematicImage from '@assets/image-9c8f448d-ebc3-4d07-9ed9-de0a30a64cad_1787178496935.png';
 import layoutImage from '@assets/image-37d06da9-ab7d-445e-8187-565c1d2f5ef8_1787178501631.png';
 import modelImage from '@assets/image-1afcb48c-0b02-46d9-832c-f01ff533c470_1787178492486.png';
+import monnoyerFlowers from '@assets/monnoyer-flowers.jpg';
+import monnoyerRibbon from '@assets/monnoyer-ribbon.jpg';
+import monnoyerBasket from '@assets/monnoyer-basket.jpg';
+import monnoyerProjects from '@assets/monnoyer-projects.jpg';
 import hardwareImage from '@assets/image-66100a1c-b435-438e-a237-dc1894d93ecd_1787178505773.png';
 
 const queryClient = new QueryClient();
@@ -98,9 +100,9 @@ function ImageButton({
       aria-label={`Expand ${image.label}`}
     >
       <img ref={thumbnail} src={image.src} alt={image.alt} className="block h-full w-full object-contain" loading="lazy" />
-      <span className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between rounded-full border border-white/30 bg-[#173c39]/75 px-4 py-2 text-[11px] text-[#f6f3eb] opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+      <span className="image-frame-label pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-full border border-white/30 bg-[#173c39]/90 px-4 py-2 text-xs text-[#f6f3eb]">
         <span className="font-mono uppercase tracking-[0.12em]">{image.label}</span>
-        <Maximize2 size={14} strokeWidth={1.5} />
+        <Maximize2 size={14} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
       </span>
     </button>
   );
@@ -172,7 +174,23 @@ function Lightbox({ selection, onClose }: { selection: ImageSelection | null; on
     const previousOverflow = document.body.style.overflow;
     closeButton.current?.focus({ preventScroll: true });
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeViewer();
+      if (event.key === 'Escape') {
+        closeViewer();
+        return;
+      }
+      if (import.meta.env.DEV && document.documentElement.dataset.motionPreview === 'before') return;
+      if (event.key !== 'Tab') return;
+      const first = closeButton.current;
+      const last = overlay.current?.querySelector<HTMLAnchorElement>('a[href]') ?? first;
+      const focused = document.activeElement;
+      if (!first || !last) return;
+      if (focused !== first && focused !== last) {
+        event.preventDefault();
+        first.focus();
+      } else if (focused === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
     };
     document.addEventListener('keydown', onKeyDown);
     document.body.style.overflow = 'hidden';
@@ -239,26 +257,23 @@ function Navbar() {
   const handleNav = () => setOpen(false);
   return (
     <header className="fixed inset-x-0 top-0 z-40 px-4 pt-4 sm:px-6 lg:px-8">
-      <nav className="mx-auto flex max-w-[1360px] items-center justify-between rounded-full border border-[#b9c5b9]/60 bg-[#f6f3eb]/80 px-4 py-3 shadow-[0_8px_28px_rgba(31,58,54,0.06)] backdrop-blur-xl sm:px-5" aria-label="Primary navigation">
+      <nav className="portfolio-nav herbarium-wrap flex items-center justify-between px-3 py-2 sm:px-5" aria-label="Primary navigation">
         <a href="/" onClick={handleNav} className="flex items-center gap-2.5" data-testid="link-home">
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-[#20534e] text-[#f6f3eb]">
-            <CircuitBoard size={14} strokeWidth={1.5} />
-          </span>
-          <span className="text-sm font-semibold tracking-[-0.03em] text-[#173c39]">Markus Tai</span>
+          <span className="portfolio-wordmark">Markus Tai</span>
         </a>
         <div className="hidden items-center gap-8 md:flex">
           {links.map((link) => (
-            <a key={link.href} href={link.href} className="text-sm font-semibold text-[#355c55] transition-colors hover:text-[#173c39]" data-testid={`link-nav-${link.label.toLowerCase()}`}>
+            <a key={link.href} href={link.href} className="text-sm font-semibold text-[var(--folio-copy)] transition-colors hover:text-[var(--foil)]" data-testid={`link-nav-${link.label.toLowerCase()}`}>
               {link.label}
             </a>
           ))}
-          <a href="mailto:markust0112@gmail.com" className="inline-flex items-center gap-2 rounded-full bg-[#20534e] px-4 py-2 text-sm font-semibold text-[#f6f3eb] transition-transform hover:-translate-y-0.5" data-testid="link-nav-email">
+          <a href="mailto:markust0112@gmail.com" className="herbarium-button button-lift gap-2 text-sm" data-testid="link-nav-email">
             Say hello <ArrowUpRight size={14} strokeWidth={1.7} />
           </a>
         </div>
         <button
           type="button"
-          className="grid h-9 w-9 place-items-center rounded-full border border-[#b9c5b9] text-[#20534e] md:hidden"
+          className="grid h-9 w-9 place-items-center rounded-full border border-[var(--hairline)] text-[var(--foil)] md:hidden"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
           aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
@@ -268,13 +283,13 @@ function Navbar() {
         </button>
       </nav>
       {open && (
-        <div className="mx-auto mt-2 max-w-[1360px] rounded-3xl border border-[#b9c5b9]/60 bg-[#f6f3eb]/95 p-3 shadow-lg backdrop-blur-xl md:hidden">
+        <div className="herbarium-menu herbarium-wrap mt-2 p-3 md:hidden">
           {links.map((link) => (
-            <a key={link.href} href={link.href} onClick={handleNav} className="block rounded-2xl px-4 py-3 text-sm font-semibold text-[#20534e] hover:bg-[#e8eee7]" data-testid={`link-mobile-${link.label.toLowerCase()}`}>
+            <a key={link.href} href={link.href} onClick={handleNav} className="block rounded-2xl px-4 py-3 text-sm font-semibold text-[var(--foil)] hover:bg-[#e8eee7]" data-testid={`link-mobile-${link.label.toLowerCase()}`}>
               {link.label}
             </a>
           ))}
-          <a href="mailto:markust0112@gmail.com" onClick={handleNav} className="mt-1 flex items-center justify-between rounded-2xl bg-[#20534e] px-4 py-3 text-sm font-semibold text-[#f6f3eb]" data-testid="link-mobile-email">
+          <a href="mailto:markust0112@gmail.com" onClick={handleNav} className="mt-1 flex items-center justify-between rounded-full bg-[var(--sage)] px-4 py-3 text-sm font-semibold text-[var(--paper)]" data-testid="link-mobile-email">
             Say hello <ArrowUpRight size={16} strokeWidth={1.5} />
           </a>
         </div>
@@ -283,41 +298,81 @@ function Navbar() {
   );
 }
 
+const botanicalPrints = {
+  hero: { image: monnoyerFlowers, width: 915, viewBox: '25 44 866 1010' },
+  about: { image: monnoyerRibbon, width: 931, viewBox: '49 53 830 1050' },
+  contact: { image: monnoyerBasket, width: 904, viewBox: '25 35 850 990' },
+  projects: { image: monnoyerProjects, width: 947, viewBox: '165 193 633 769' },
+};
+
+function BotanicalFoil({ composition }: { composition: keyof typeof botanicalPrints }) {
+  const { image, width, viewBox } = botanicalPrints[composition];
+  const id = useId();
+  const ink = `${id}-ink`;
+  const detail = `${id}-detail`;
+  const mask = `${id}-mask`;
+  const traceMask = `${id}-traces`;
+  const shimmer = `${id}-foil`;
+
+  return (
+    <svg className="botanical-foil" viewBox={viewBox} aria-hidden="true" focusable="false">
+      <defs>
+        <filter id={ink} colorInterpolationFilters="sRGB">
+          <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.43 -0.84 -0.13 0 1.18" />
+        </filter>
+        <filter id={detail} colorInterpolationFilters="sRGB">
+          <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.66 -1.3 -0.24 0 1.45" />
+        </filter>
+        <mask id={mask} maskUnits="userSpaceOnUse" x={0} y={0} width={width} height={1200} style={{ maskType: 'alpha' }}>
+          <image href={image} width={width} height={1200} filter={`url(#${ink})`} />
+        </mask>
+        <mask id={traceMask} maskUnits="userSpaceOnUse" x={0} y={0} width={width} height={1200} style={{ maskType: 'alpha' }}>
+          <image href={image} width={width} height={1200} filter={`url(#${detail})`} />
+        </mask>
+        <linearGradient id={shimmer}>
+          <stop stopColor="#ab7636" stopOpacity="0" />
+          <stop offset=".27" stopColor="#d3a353" />
+          <stop offset=".52" stopColor="#fff0b5" />
+          <stop offset=".78" stopColor="#dfb567" />
+          <stop offset="1" stopColor="#ab7636" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width={width} height={1200} fill="currentColor" mask={`url(#${mask})`} />
+      <g mask={`url(#${traceMask})`}>
+        <g transform="rotate(-28 450 560)">
+          <rect className="botanical-foil-shimmer" x={-440} y={-320} width={430} height={1800} fill={`url(#${shimmer})`} />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
 function Hero() {
   const intro = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = intro.current;
-    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
-    if (!root || !motion.matches || window.location.hash) return;
-
+    if (!root || window.location.hash) return;
     const media = gsap.matchMedia();
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from(root.children, { opacity: 0.65, y: 12, duration: 0.45, stagger: 0.07, ease: 'power2.out', clearProps: 'opacity,transform' });
+      gsap.from(root.children, {
+        opacity: 0, y: 16, duration: 0.72, stagger: 0.07,
+        ease: 'power4.out', clearProps: 'opacity,transform',
+      });
     });
-
     return () => media.revert();
   }, []);
+
   return (
-    <section id="top" className="relative mx-auto flex min-h-[100svh] max-w-[1360px] flex-col justify-center px-5 pb-16 pt-28 sm:px-8 sm:pb-20 lg:min-h-[760px] lg:justify-end lg:px-16 lg:pb-24">
-      <div className="hero-grid pointer-events-none absolute inset-0 -z-0 opacity-70" />
-      <div className="relative z-10">
-        <div ref={intro}>
-          <h1 className="max-w-4xl text-[clamp(3.9rem,11vw,9.2rem)] font-extrabold leading-[0.86] tracking-[-0.085em] text-[#173c39]">
-            Hey, I&apos;m
-            <br />
-            <span className="text-[#66a48f]">Markus.</span>
-          </h1>
-          <p className="mt-9 max-w-md text-lg leading-8 text-[#355c55] sm:text-xl">
-            I&apos;m a second-year Electrical Engineering student at UBC interested in hardware and PCB design.
-          </p>
-          <div className="mt-10 flex flex-wrap items-center gap-4">
-            <a href="/projects" className="group inline-flex items-center gap-3 rounded-full bg-[#20534e] px-5 py-3.5 text-sm font-semibold text-[#f6f3eb] transition-transform hover:-translate-y-1" data-testid="link-hero-project">
-              View my work <ArrowDownRight size={17} strokeWidth={1.5} className="transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
-            </a>
-            <a href="#about" className="inline-flex items-center gap-2 px-2 py-3.5 text-sm font-semibold text-[#20534e] hover:text-[#66a48f]" data-testid="link-hero-about">
-              About me <ChevronRight size={16} strokeWidth={1.5} />
-            </a>
+    <section id="top" className="herbarium-hero">
+      <BotanicalFoil composition="hero" />
+      <div className="herbarium-poster herbarium-wrap">
+        <div ref={intro} className="herbarium-intro">
+          <h1>Hey, I&apos;m Markus.</h1>
+          <p className="herbarium-bio">I&apos;m a second-year Electrical Engineering student at UBC interested in hardware and PCB design.</p>
+          <div className="herbarium-actions">
+            <a href="#projects" className="herbarium-button button-lift" data-testid="link-hero-project">View projects <ArrowDownRight size={16} aria-hidden="true" /></a>
+            <a href="#contact" className="herbarium-button herbarium-button-outline">Contact</a>
           </div>
         </div>
       </div>
@@ -329,122 +384,87 @@ function About() {
   const reveal = useReveal();
 
   return (
-    <section
-      id="about"
-      className="mx-auto max-w-[1360px] px-5 py-24 sm:px-8 lg:px-16 lg:py-32"
-    >
-      <div ref={reveal.ref} className={reveal.className}>
-
-        <h2 className="mt-5 text-4xl font-medium tracking-[-0.04em] text-[#173c39] sm:text-5xl">
-          A little about me.
-        </h2>
-
-        <div className="mt-8 max-w-2xl space-y-5 text-[17px] leading-8 text-[#355c55] sm:text-[18px]">
-          <p className="about-paragraph">
-            <span className="cursor-text">
-              I&apos;m a second-year Electrical Engineering student at UBC interested in electronics and PCB design.
-              I enjoy learning through hands-on projects and turning ideas into working hardware.
-            </span>
-          </p>
-          <div className="my-5 h-px w-16 bg-[#9fb5ad]" />
-          <p className="about-paragraph">
-            <span className="cursor-text">
-              Recently, I&apos;ve been exploring these areas through PCB design, while taking on new challenges that
-              push me beyond what I already know. Outside of engineering, I spend a lot of my time at the gym
-              and playing sports.
-            </span>
-          </p>
-        </div>
+    <section id="about" className="herbarium-section botanical-section">
+      <BotanicalFoil composition="about" />
+      <div ref={reveal.ref} className={`herbarium-about herbarium-wrap ${reveal.className}`}>
+        <h2 className="herbarium-heading">A little about me.</h2>
+        <p>I&apos;m a second-year Electrical Engineering student at UBC interested in electronics and PCB design. I enjoy learning through hands-on projects and turning ideas into working hardware.</p>
+        <p>Recently, I&apos;ve been exploring these areas through PCB design, while taking on new challenges that push me beyond what I already know. Outside of engineering, I spend a lot of my time at the gym and playing sports.</p>
       </div>
     </section>
   );
 }
 
-function HomeProjects() {
+const specimens = [
+  {
+    title: bmsTitle,
+    href: bmsPath,
+    image: bmsCover,
+    context: 'UBC Formula Electric',
+    description: 'Cell voltage and temperature monitoring hardware for the UBC Formula Electric 600 V accumulator.',
+  },
+  {
+    title: 'Custom Development Board',
+    href: espPath,
+    image: projectImages.model,
+    context: 'Personal project',
+    description: 'A custom four-layer microcontroller development board for prototyping embedded hardware.',
+  },
+];
+
+function ProjectCard({ specimen, index, animate }: { specimen: (typeof specimens)[number]; index: number; animate: boolean }) {
   const reveal = useReveal();
   return (
-    <section id="projects" className="border-t border-[#c5d5c8] bg-gradient-to-br from-[#edf1e9] via-[#e5ece3] to-[#dce9df]">
-      <div ref={reveal.ref} className={`${reveal.className} mx-auto grid max-w-[1360px] gap-8 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-20 lg:px-16 lg:py-24`}>
-        <div>
-          <span className="eyebrow text-[#4b6961]">Projects</span>
-          <h2 className="mt-5 max-w-sm text-5xl font-bold leading-[0.92] tracking-[-0.07em] text-[#173c39] sm:text-6xl">Selected work.</h2>
-          <p className="mt-6 text-[18px] leading-8 text-[#355c55] sm:text-xl">
-            Cell monitoring and temperature sensing hardware for UBC Formula Electric’s 600 V accumulator.
-          </p>
-          <Link href="/projects" className="mt-6 inline-flex rounded-full bg-[#20534e] px-5 py-3.5 text-base font-semibold text-[#f6f3eb] motion-safe:transition-transform motion-safe:hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-[#66a48f] focus-visible:ring-offset-2" data-testid="link-home-projects">
-            All projects
-          </Link>
+    <div ref={animate ? reveal.ref : undefined} className={`specimen-entry ${animate ? reveal.className : ''}`} style={animate ? { transitionDelay: `${index * 70}ms` } : undefined}>
+      <Link href={specimen.href} className="specimen-card">
+        <div className="specimen-image">
+          <img src={specimen.image.src} alt={specimen.image.alt} loading="lazy" />
         </div>
-        <div className="max-w-2xl">
-          <ProjectCard title={bmsTitle} image={bmsCover} href={bmsPath} wideImage featured />
+        <div className="specimen-card-copy">
+          <p className="specimen-tag">{specimen.context}</p>
+          <h3>{specimen.title}</h3>
+          <p>{specimen.description}</p>
+          <span className="specimen-link">View project <ArrowUpRight size={15} aria-hidden="true" /></span>
         </div>
-      </div>
-    </section>
+      </Link>
+    </div>
   );
 }
 
-function moveSpotlight(event: PointerEvent<HTMLElement>) {
-  if (event.pointerType !== 'mouse') return;
-  const link = event.currentTarget;
-  const bounds = link.getBoundingClientRect();
-  link.style.setProperty('--spotlight-x', `${event.clientX - bounds.left}px`);
-  link.style.setProperty('--spotlight-y', `${event.clientY - bounds.top}px`);
-}
-
-function ProjectCard({ title, image, href, wideImage = false, featured = false }: {
-  title: string;
-  image: ProjectImage;
-  href: string;
-  wideImage?: boolean;
-  featured?: boolean;
-}) {
-  const Heading = featured ? 'h3' : 'h2';
+function HomeProjects({ indexPage = false }: { indexPage?: boolean }) {
+  const Heading = indexPage ? 'h1' : 'h2';
   return (
-    <Link
-      href={href}
-      className="project-card-spotlight group block rounded-[1.4rem] border border-[#b9c5b9] bg-[#f6f3eb] p-6 transition-colors hover:border-[#66a48f] focus-visible:ring-2 focus-visible:ring-[#66a48f] sm:p-8"
-      onPointerMove={moveSpotlight}
-    >
-      {featured && <span className="eyebrow mb-4 block text-[#4b6961]">Selected build</span>}
-      <div className={`overflow-hidden rounded-xl bg-[#e5ece3] ${wideImage ? 'aspect-[3/1]' : 'aspect-[2/1]'}`}>
-        <img
-          src={image.src}
-          alt={image.alt}
-          className={`h-full w-full ${wideImage ? 'object-cover object-[center_73%]' : 'object-contain'}`}
-          loading="lazy"
-        />
+    <section id="projects" className={`herbarium-wrap herbarium-section herbarium-work${indexPage ? ' project-index' : ''}`}>
+      {indexPage && <BotanicalFoil composition="projects" />}
+      <div className="herbarium-section-head">
+        <Heading className="herbarium-heading">{indexPage ? 'Projects' : 'Selected work'}</Heading>
       </div>
-      <Heading className="mt-5 flex items-start justify-between gap-4 text-2xl font-bold tracking-tight text-[#173c39]">
-        {title}
-        <span className="project-arrow-hover shrink-0 text-[#20534e]" aria-hidden="true">
-          <ArrowUpRight size={20} />
-        </span>
-      </Heading>
-    </Link>
+      <div className="specimen-grid">{specimens.map((specimen, index) => <ProjectCard key={specimen.href} specimen={specimen} index={index} animate={!indexPage} />)}</div>
+    </section>
   );
 }
 
 function Esp32Project({ onOpen }: { onOpen: OpenProjectImage }) {
-  const sectionClass = 'border-t border-[#c5d5c8] py-12 sm:py-16';
+  const sectionClass = 'border-t border-[var(--hairline)] py-12 sm:py-16';
   const headingClass = 'text-3xl font-bold tracking-tight sm:text-4xl';
-  const bodyClass = 'text-base leading-7 text-[#355c55]';
+  const bodyClass = 'text-base leading-7 text-[var(--folio-copy)]';
 
   function renderFigure(image: ProjectImage, className = 'aspect-[2/1]') {
     return (
       <figure className="min-w-0">
         <ImageButton image={{ ...image, showOriginalLink: true }} onOpen={onOpen} className={className} />
-        <figcaption className="mt-3 text-sm text-[#4b6961]">{image.label}</figcaption>
+        <figcaption className="mt-3 text-sm text-[var(--folio-muted)]">{image.label}</figcaption>
       </figure>
     );
   }
 
   return (
-    <article className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-16">
+    <article className="herbarium-wrap project-document">
       <header className="pb-12 pt-12 sm:pb-16 sm:pt-20">
-        <Link href="/projects" className="text-sm font-semibold text-[#20534e] underline underline-offset-4">All projects</Link>
+        <Link href="/projects" className="text-sm font-semibold text-[var(--foil)] underline underline-offset-4">All projects</Link>
         <h1 className="mt-6 max-w-5xl text-5xl font-bold leading-[0.95] tracking-[-0.07em] sm:text-7xl">Custom ESP32-S3 Development Board</h1>
         <dl className="mt-8">
-          <dt className="font-mono text-sm uppercase text-[#4b6961]">Duration</dt>
+          <dt className="font-mono text-sm uppercase text-[var(--folio-muted)]">Duration</dt>
           <dd className="mt-1 font-semibold">June 2026 – August 2026</dd>
         </dl>
       </header>
@@ -468,9 +488,9 @@ function Esp32Project({ onOpen }: { onOpen: OpenProjectImage }) {
             { title: 'Board Interfaces', items: ['Boot and reset controls', 'Status LEDs and debug header', '1.3-inch LCD interface'] },
             { title: 'Project Work', items: ['Schematic design in Altium Designer', 'PCB placement, routing, and 3D review', 'Hardware bring-up with the LCD'] },
           ].map(({ title, items }) => (
-            <section key={title} className="rounded-[1.4rem] border border-[#c5d5c8] bg-[#e5ece3] p-5">
+            <section key={title} className="project-notes p-5">
               <h3 className="text-lg font-semibold">{title}</h3>
-              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-[#355c55]">
+              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-[var(--folio-copy)]">
                 {items.map((item) => <li key={item}>{item}</li>)}
               </ul>
             </section>
@@ -523,26 +543,26 @@ function Esp32Project({ onOpen }: { onOpen: OpenProjectImage }) {
 }
 
 function Contact() {
-  const reveal = useReveal();
   return (
-    <section id="contact" className="bg-[#e5ece3]">
-      <div ref={reveal.ref} className={`${reveal.className} mx-auto max-w-[1360px] px-5 py-28 sm:px-8 sm:py-36 lg:px-16 lg:py-44`}>
+    <section id="contact" className="portfolio-contact">
+      <BotanicalFoil composition="contact" />
+      <div className="herbarium-wrap py-24 sm:py-32">
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-end lg:gap-24">
           <div>
-            <span className="eyebrow text-[#668079]">Contact</span>
-            <p className="mt-5 max-w-xs text-lg leading-8 text-[#4b6961]">I’m always open to connecting, collaborating, and exploring new opportunities.</p>
+            <span className="eyebrow text-[var(--folio-muted)]">Contact</span>
+            <p className="mt-5 max-w-xs text-lg leading-8 text-[var(--folio-copy)]">I’m always open to connecting, collaborating, and exploring new opportunities.</p>
           </div>
           <div>
-             <h2 className="max-w-3xl text-5xl font-bold leading-[0.9] tracking-[-0.075em] text-[#173c39] sm:text-7xl">Let&apos;s build<br /><span className="text-[#66a48f]">something.</span></h2>
+             <h2 className="max-w-3xl text-5xl font-bold leading-[0.9] tracking-[-0.075em] text-[var(--ink)] sm:text-7xl">Let&apos;s build<br /><span className="text-[var(--foil)]">something.</span></h2>
             <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <a href="mailto:markust0112@gmail.com" className="group inline-flex items-center justify-between gap-8 rounded-full bg-[#20534e] px-5 py-4 text-sm font-semibold text-[#f6f3eb] transition-transform hover:-translate-y-1 sm:justify-start" data-testid="link-contact-email">
+              <a href="mailto:markust0112@gmail.com" className="group inline-flex items-center justify-between gap-8 rounded-full bg-[var(--sage)] px-5 py-4 text-sm font-semibold text-[var(--paper)] transition-transform hover:-translate-y-1 sm:justify-start" data-testid="link-contact-email">
                 <span className="flex items-center gap-3"><Mail size={16} strokeWidth={1.5} /> markust0112@gmail.com</span>
                 <ArrowUpRight size={17} strokeWidth={1.5} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
-              <a href="https://www.linkedin.com/in/markus-tai/" target="_blank" rel="noreferrer" className="group inline-flex items-center justify-between gap-8 rounded-full border border-[#a8bcb0] px-5 py-4 text-sm font-semibold text-[#20534e] transition-colors hover:border-[#20534e] sm:justify-start" data-testid="link-contact-linkedin">
+              <a href="https://www.linkedin.com/in/markus-tai/" target="_blank" rel="noreferrer" className="group inline-flex items-center justify-between gap-8 rounded-full border border-[var(--hairline)] px-5 py-4 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--foil)] sm:justify-start" data-testid="link-contact-linkedin">
                 LinkedIn <ExternalLink size={16} strokeWidth={1.5} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
-              <a href="https://github.com/Markus-Tai" target="_blank" rel="noreferrer" className="group inline-flex items-center justify-between gap-8 rounded-full border border-[#a8bcb0] px-5 py-4 text-sm font-semibold text-[#20534e] transition-colors hover:border-[#20534e] sm:justify-start" data-testid="link-contact-github">
+              <a href="https://github.com/Markus-Tai" target="_blank" rel="noreferrer" className="group inline-flex items-center justify-between gap-8 rounded-full border border-[var(--hairline)] px-5 py-4 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--foil)] sm:justify-start" data-testid="link-contact-github">
                 GitHub <ExternalLink size={16} strokeWidth={1.5} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
             </div>
@@ -555,10 +575,10 @@ function Contact() {
 
 function Footer() {
   return (
-    <footer className="border-t border-[#d4dbd1] bg-[#f6f3eb]">
-      <div className="mx-auto flex max-w-[1360px] flex-col gap-4 px-5 py-7 text-sm text-[#4b6961] sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-16">
-        <span className="font-semibold text-[#20534e]" data-testid="text-footer-name">Markus Tai</span>
-        <a href="#top" className="inline-flex items-center gap-2 font-semibold text-[#20534e] hover:text-[#66a48f]" data-testid="link-back-to-top">Back to top <MoveUpRight size={14} strokeWidth={1.5} /></a>
+    <footer className="border-t border-[var(--hairline)] bg-[var(--folio-panel)]">
+      <div className="mx-auto flex max-w-[1360px] flex-col gap-4 px-5 py-7 text-sm text-[var(--folio-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-16">
+        <span className="font-semibold text-[var(--foil)]" data-testid="text-footer-name">Markus Tai</span>
+        <a href="#top" className="inline-flex items-center gap-2 font-semibold text-[var(--foil)] hover:text-[#66a48f]" data-testid="link-back-to-top">Back to top <MoveUpRight size={14} strokeWidth={1.5} /></a>
       </div>
     </footer>
   );
@@ -591,7 +611,7 @@ function Home() {
   }, []);
 
   return (
-    <div className="portfolio-shell min-h-[100dvh] text-[#173c39]">
+    <div className="portfolio-shell herbarium min-h-[100dvh]">
       <Navbar />
       <main>
         <Hero />
@@ -608,8 +628,15 @@ function ProjectDetailPage({ bms = false }: { bms?: boolean }) {
   const [selection, setSelection] = useState<ImageSelection | null>(null);
   const openImage: OpenProjectImage = (image, thumbnail) => setSelection({ image, thumbnail });
   const closeImage = useCallback(() => setSelection(null), []);
+  useLayoutEffect(() => {
+    if (bms && window.location.hash === '#thermistor') {
+      document.getElementById('thermistor')?.scrollIntoView({ behavior: 'instant' });
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [bms]);
   return (
-    <div className="portfolio-shell min-h-[100dvh] text-[#173c39]">
+    <div id="top" className="portfolio-shell herbarium min-h-[100dvh]">
       <Navbar />
       <main className="pt-24">
         {bms ? <BmsProject ImageButton={ImageButton} onOpen={openImage} /> : <Esp32Project onOpen={openImage} />}
@@ -621,15 +648,15 @@ function ProjectDetailPage({ bms = false }: { bms?: boolean }) {
 }
 
 function ProjectsPage() {
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
   return (
-    <div className="portfolio-shell min-h-[100dvh] text-[#173c39]">
+    <div id="top" className="portfolio-shell herbarium min-h-[100dvh]">
       <Navbar />
-      <main className="mx-auto min-h-[75vh] max-w-[1360px] px-5 pb-20 pt-36 sm:px-8 lg:px-16">
-        <h1 className="text-5xl font-bold tracking-[-0.07em] sm:text-7xl">Projects</h1>
-        <div className="mt-8 grid gap-5 md:grid-cols-2">
-          <ProjectCard title={bmsTitle} image={bmsCover} href={bmsPath} wideImage />
-          <ProjectCard title="Custom ESP32-S3 Development Board" image={projectImages.model} href={espPath} />
-        </div>
+      <main className="pt-24">
+        <HomeProjects indexPage />
       </main>
       <Footer />
     </div>

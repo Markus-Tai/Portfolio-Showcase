@@ -115,9 +115,9 @@ const thermistorTopics: Topic[] = [
   },
 ];
 
-const sectionClass = 'border-t border-[#c5d5c8] py-12 sm:py-16';
+const sectionClass = 'border-t border-[var(--hairline)] py-12 sm:py-16';
 const headingClass = 'text-3xl font-bold tracking-tight sm:text-4xl';
-const bodyClass = 'text-base leading-7 text-[#355c55]';
+const bodyClass = 'text-base leading-7 text-[var(--folio-copy)]';
 
 export default function BmsProject({ ImageButton, onOpen }: {
   ImageButton: ComponentType<{ image: ProjectImage; onOpen: OpenProjectImage; className?: string }>;
@@ -130,20 +130,20 @@ export default function BmsProject({ ImageButton, onOpen }: {
         {src ? (
           <ImageButton image={{ src, label: caption, alt: caption, showOriginalLink: true }} onOpen={onOpen} className={fullWidth ? 'h-72 sm:h-[30rem]' : 'h-56 sm:h-72'} />
         ) : (
-          <div className={`grid place-content-center justify-items-center gap-3 rounded-[1.4rem] border border-dashed border-[#9fb7aa] bg-[#e5ece3] p-6 text-center text-sm text-[#355c55] ${fullWidth ? 'min-h-56 sm:min-h-80' : 'min-h-40 sm:min-h-52'}`}>
+          <div className={`grid place-content-center justify-items-center gap-3 rounded-[1.4rem] border border-dashed border-[var(--hairline)] bg-[var(--folio-panel)] p-6 text-center text-sm text-[var(--folio-copy)] ${fullWidth ? 'min-h-56 sm:min-h-80' : 'min-h-40 sm:min-h-52'}`}>
             <CircuitBoard size={26} aria-hidden="true" />
             <span>Image placeholder</span>
           </div>
         )}
-        <figcaption className="mt-3 text-sm text-[#4b6961]">{caption}</figcaption>
+        <figcaption className="mt-3 text-sm text-[var(--folio-muted)]">{caption}</figcaption>
       </figure>
     );
   }
 
   return (
-    <article className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-16">
+    <article className="herbarium-wrap project-document">
       <header className="pb-12 pt-12 sm:pb-16 sm:pt-20">
-        <Link href="/projects" className="text-sm font-semibold text-[#20534e] underline underline-offset-4">All projects</Link>
+        <Link href="/projects" className="text-sm font-semibold text-[var(--foil)] underline underline-offset-4">All projects</Link>
         <h1 className="mt-6 max-w-5xl text-5xl font-bold leading-[0.95] tracking-[-0.07em] sm:text-7xl">{bmsTitle}</h1>
         <dl className="mt-8 grid max-w-3xl grid-cols-2 gap-x-5 gap-y-4 md:grid-cols-3">
           {[
@@ -152,7 +152,7 @@ export default function BmsProject({ ImageButton, onOpen }: {
             ['Status', 'In Development'],
           ].map(([label, value]) => (
             <div key={label}>
-              <dt className="font-mono text-sm uppercase text-[#4b6961]">{label}</dt>
+              <dt className="font-mono text-sm uppercase text-[var(--folio-muted)]">{label}</dt>
               <dd className="mt-1 font-semibold">{value}</dd>
             </div>
           ))}
@@ -172,9 +172,9 @@ export default function BmsProject({ ImageButton, onOpen }: {
         <h2 className={headingClass}>Summary</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {summary.map(({ title, items }) => (
-            <section key={title} className="rounded-[1.4rem] border border-[#c5d5c8] bg-[#e5ece3] p-5">
+            <section key={title} className="project-notes p-5">
               <h3 className="text-lg font-semibold">{title}</h3>
-              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-[#355c55]">
+              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-[var(--folio-copy)]">
                 {items.map((item) => <li key={item}>{item}</li>)}
               </ul>
             </section>
@@ -186,7 +186,7 @@ export default function BmsProject({ ImageButton, onOpen }: {
         { title: 'Module Boards', topics: moduleTopics },
         { title: 'Thermistor', topics: thermistorTopics },
       ].map(({ title, topics }) => (
-        <section key={title} className={sectionClass}>
+        <section key={title} id={title === 'Thermistor' ? 'thermistor' : undefined} className={`scroll-mt-24 ${sectionClass}`}>
           <h2 className={headingClass}>{title}</h2>
           <div className="mt-6 divide-y divide-[#c5d5c8]">
             {topics.map((topic) => (
