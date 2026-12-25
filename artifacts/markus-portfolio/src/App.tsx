@@ -313,10 +313,15 @@ function BotanicalFoil({ composition }: { composition: keyof typeof botanicalPri
   const mask = `${id}-mask`;
   const traceMask = `${id}-traces`;
   const shimmer = `${id}-foil`;
+  const crop = `${id}-crop`;
+  const [cropX, cropY, cropWidth, cropHeight] = viewBox.split(' ').map(Number);
 
   return (
     <svg className="botanical-foil" viewBox={viewBox} aria-hidden="true" focusable="false">
       <defs>
+        <clipPath id={crop}>
+          <rect x={cropX} y={cropY} width={cropWidth} height={cropHeight} />
+        </clipPath>
         <filter id={ink} colorInterpolationFilters="sRGB">
           <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.43 -0.84 -0.13 0 1.18" />
         </filter>
@@ -337,10 +342,12 @@ function BotanicalFoil({ composition }: { composition: keyof typeof botanicalPri
           <stop offset="1" stopColor="#ab7636" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <rect width={width} height={1200} fill="currentColor" mask={`url(#${mask})`} />
-      <g mask={`url(#${traceMask})`}>
-        <g transform="rotate(-28 450 560)">
-          <rect className="botanical-foil-shimmer" x={-440} y={-320} width={430} height={1800} fill={`url(#${shimmer})`} />
+      <g clipPath={`url(#${crop})`}>
+        <rect width={width} height={1200} fill="currentColor" mask={`url(#${mask})`} />
+        <g mask={`url(#${traceMask})`}>
+          <g transform="rotate(-28 450 560)">
+            <rect className="botanical-foil-shimmer" x={-440} y={-320} width={430} height={1800} fill={`url(#${shimmer})`} />
+          </g>
         </g>
       </g>
     </svg>
