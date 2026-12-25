@@ -386,6 +386,7 @@ body { min-width: 320px; background: #f6f3eb; }
 .specimen-card-copy { display: flex; flex-direction: column; flex: 1; gap: 0.65rem; padding: 1rem; }
 .specimen-card-copy h3 { font-size: clamp(1.65rem, 2.65vw, 2.4rem); line-height: 0.97; font-weight: 700; }
 .specimen-card-copy > p { line-height: 1.42; }
+.specimen-card-copy > p:not(.specimen-tag) { font-size: 1.125rem; }
 .specimen-link { position: relative; display: inline-flex; align-items: center; gap: 0.55rem; align-self: flex-start; margin-top: auto; padding-top: 0.4rem; color: var(--foil); font-weight: 700; }
 .specimen-link::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 1px; background: var(--terracotta); transform: scaleX(0); transform-origin: left; }
 .specimen-card:focus-visible .specimen-link::after { transform: scaleX(1); }

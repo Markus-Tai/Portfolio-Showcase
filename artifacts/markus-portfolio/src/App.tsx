@@ -456,13 +456,13 @@ function HomeProjects({ indexPage = false }: { indexPage?: boolean }) {
 function Esp32Project({ onOpen }: { onOpen: OpenProjectImage }) {
   const sectionClass = 'border-t border-[var(--hairline)] py-12 sm:py-16';
   const headingClass = 'text-3xl font-bold tracking-tight sm:text-4xl';
-  const bodyClass = 'text-lg leading-relaxed text-[var(--folio-copy)] sm:text-xl';
+  const bodyClass = 'text-xl leading-relaxed text-[var(--folio-copy)] sm:text-[1.375rem]';
 
   function renderFigure(image: ProjectImage, className = 'aspect-[2/1]') {
     return (
       <figure className="min-w-0">
         <ImageButton image={{ ...image, showOriginalLink: true }} onOpen={onOpen} className={className} />
-        <figcaption className="mt-3 text-base leading-snug text-[var(--folio-muted)] sm:text-lg">{image.label}</figcaption>
+        <figcaption className="mt-3 text-lg leading-snug text-[var(--folio-muted)] sm:text-xl">{image.label}</figcaption>
       </figure>
     );
   }
@@ -503,7 +503,7 @@ function Esp32Project({ onOpen }: { onOpen: OpenProjectImage }) {
           ].map(({ title, items }) => (
             <section key={title} className="project-notes p-5">
               <h3 className="text-xl font-bold sm:text-2xl">{title}</h3>
-              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-[var(--folio-copy)] sm:text-lg">
+              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-lg leading-relaxed text-[var(--folio-copy)] sm:text-xl">
                 {items.map((item) => <li key={item}>{item}</li>)}
               </ul>
             </section>
