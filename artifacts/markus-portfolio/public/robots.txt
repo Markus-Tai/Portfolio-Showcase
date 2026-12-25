@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://markus-tai.vercel.app/sitemap.xml

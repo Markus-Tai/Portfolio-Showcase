@@ -1,4 +1,4 @@
-import { CircuitBoard } from 'lucide-react';
+import { ArrowLeft, CircuitBoard } from 'lucide-react';
 import { Link } from 'wouter';
 import type { ComponentType } from 'react';
 import adbmsSchematic from '@assets/ADBMS.png';
@@ -10,17 +10,17 @@ import moduleRouting from '@assets/ModulesLayout.png';
 import thermistorRender from '@assets/ThermistorBoard.png';
 import thermistorRouting from '@assets/Thermistor Layout.png';
 
-export const bmsTitle = 'BMS Cell Monitoring Modules & Thermistor';
-export const bmsPath = '/projects/bms-cell-monitoring-modules-thermistor';
+import CaseStudySummary from '@/components/case-study-summary';
+import { bmsCaseStudy, bmsTitle } from '@/portfolio';
 
 export type ProjectImage = { src: string; alt: string; label: string; showOriginalLink?: boolean };
 export type OpenProjectImage = (image: ProjectImage, thumbnail: HTMLImageElement) => void;
 export const bmsCover: ProjectImage = {
   src: moduleRender,
-  alt: '3D render of the UBC Formula Electric cell monitoring module',
+  alt: 'Long cell monitoring PCB with staggered mounting holes, edge connectors, and populated balancing components',
   label: 'Cell monitoring module 3D PCB render',
 };
-type Figure = { file: string; caption: string };
+type Figure = { file: string; caption: string; alt: string };
 type Topic = { title: string; text: string; figure?: Figure };
 
 // Add team-approved PNG exports in src/assets/bms using the filenames below.
@@ -40,12 +40,12 @@ const suppliedImages: Record<string, string> = {
   'thermistor-mux': moduleMux,
 };
 
-const moduleLayout = { file: 'module-layout', caption: 'Cell monitoring module PCB routing and component placement' };
-const thermistorLayout = { file: 'thermistor-layout', caption: 'Thermistor PCB routing and board outline' };
+const moduleLayout = { file: 'module-layout', caption: 'Module PCB routing and component placement around the cell interfaces.', alt: 'Multilayer routing view of the long module PCB with component pads and mounting holes' };
+const thermistorLayout = { file: 'thermistor-layout', caption: 'Thermistor PCB routing follows the board’s open outline to the connector.', alt: 'U-shaped thermistor PCB layout with traces routed along its arms and base' };
 const gallery = [
-  { file: 'module-render', caption: 'Cell monitoring module 3D PCB render' },
+  { file: 'module-render', caption: 'Module assembly render showing board shape, connector access, and balancing-component placement.', alt: bmsCover.alt },
   moduleLayout,
-  { file: 'thermistor-render', caption: 'Thermistor 3D PCB render' },
+  { file: 'thermistor-render', caption: 'Thermistor board render showing the board outline and connector placement.', alt: 'Green U-shaped thermistor PCB with a connector at one end and mounting holes along the base' },
   thermistorLayout,
 ];
 
@@ -64,16 +64,17 @@ const summary = [
   },
 ];
 
+// TODO: Add an approved LTspice plot or bench capture once conditions and results can be shared.
 const moduleTopics: Topic[] = [
   {
     title: 'Cell Voltage Monitoring',
     text: 'Each module uses an ADBMS6830B to measure individual cell voltages. The revision retains the monitoring IC while updating the surrounding circuitry.',
-    figure: { file: 'cell-voltage-monitoring', caption: 'ADBMS6830B cell voltage monitoring schematic' },
+    figure: { file: 'cell-voltage-monitoring', caption: 'ADBMS6830B schematic showing the cell-measurement connections.', alt: 'ADBMS6830B symbol with cell input and balancing connections grouped along its left edge' },
   },
   {
     title: 'External MOSFET Cell Balancing',
     text: 'The previous design used the ADBMS6830B’s internal MOSFETs for passive balancing. This revision uses external MOSFETs to support a higher balancing current target.',
-    figure: { file: 'cell-balancing', caption: 'External MOSFET passive cell balancing schematic' },
+    figure: { file: 'cell-balancing', caption: 'Passive balancing schematic showing the external MOSFET and resistor in each repeated channel.', alt: 'Repeated cell-balancing circuits with external MOSFETs and power resistors wired to the cell taps' },
   },
   {
     title: 'Balancing Resistor Selection and Thermal Considerations',
@@ -82,7 +83,7 @@ const moduleTopics: Topic[] = [
   {
     title: 'Thermistor Multiplexing and Open-Wire Detection',
     text: 'The module board uses PI5A3257 multiplexers to select thermistor signals for readout. We removed the op-amps from the thermistor signal path to enable open-wire detection on the thermistor inputs.',
-    figure: { file: 'thermistor-mux', caption: 'PI5A3257 thermistor multiplexing schematic on the cell monitoring module' },
+    figure: { file: 'thermistor-mux', caption: 'Module-board multiplexers select thermistor inputs for the monitor’s readout.', alt: 'Two thermistor multiplexers connect the thermistor inputs to the monitor GPIO lines' },
   },
   {
     title: 'isoSPI Communication',
@@ -123,12 +124,12 @@ export default function BmsProject({ ImageButton, onOpen }: {
   ImageButton: ComponentType<{ image: ProjectImage; onOpen: OpenProjectImage; className?: string }>;
   onOpen: OpenProjectImage;
 }) {
-  function renderFigure({ file, caption }: Figure, fullWidth = false) {
+  function renderFigure({ file, caption, alt }: Figure, fullWidth = false) {
     const src = suppliedImages[file] ?? images[`../assets/bms/${file}.png`];
     return (
       <figure key={file} className="min-w-0">
         {src ? (
-          <ImageButton image={{ src, label: caption, alt: caption, showOriginalLink: true }} onOpen={onOpen} className={fullWidth ? 'h-72 sm:h-[30rem]' : 'h-56 sm:h-72'} />
+          <ImageButton image={{ src, label: caption, alt, showOriginalLink: true }} onOpen={onOpen} className={fullWidth ? 'h-72 sm:h-[30rem]' : 'h-56 sm:h-72'} />
         ) : (
           <div className={`grid place-content-center justify-items-center gap-3 rounded-[1.4rem] border border-dashed border-[var(--hairline)] bg-[var(--folio-panel)] p-6 text-center text-sm text-[var(--folio-copy)] ${fullWidth ? 'min-h-56 sm:min-h-80' : 'min-h-40 sm:min-h-52'}`}>
             <CircuitBoard size={26} aria-hidden="true" />
@@ -142,9 +143,13 @@ export default function BmsProject({ ImageButton, onOpen }: {
 
   return (
     <article className="herbarium-wrap project-document">
+      <Link href="/projects" className="project-back-link mb-5 inline-flex min-h-11 items-center gap-2.5">
+        <ArrowLeft size={17} strokeWidth={1.6} className="shrink-0" aria-hidden="true" />
+        <span>All projects</span>
+      </Link>
       <header className="pb-12 pt-12 sm:pb-16 sm:pt-20">
-        <Link href="/projects" className="text-sm font-semibold text-[var(--foil)] underline underline-offset-4">All projects</Link>
         <h1 className="mt-6 max-w-5xl text-5xl font-bold leading-[0.95] tracking-[-0.07em] sm:text-7xl">{bmsTitle}</h1>
+        <CaseStudySummary {...bmsCaseStudy} />
         <dl className="mt-8 grid max-w-3xl grid-cols-2 gap-x-5 gap-y-4 md:grid-cols-3">
           {[
             ['Organization', 'UBC Formula Electric'],
@@ -205,7 +210,7 @@ export default function BmsProject({ ImageButton, onOpen }: {
       <section className={sectionClass}>
         <h2 className={headingClass}>Top-Level Schematic Overview</h2>
         <div className="mt-6">
-          {renderFigure({ file: 'module-top-level', caption: 'Cell monitoring module top-level schematic' }, true)}
+          {renderFigure({ file: 'module-top-level', caption: 'Top-level module schematic connecting the cell interface, balancing, thermistor readout, and isoSPI blocks.', alt: 'Altium block schematic linking cell inputs to the monitor, balancing circuitry, thermistor multiplexer, and isoSPI interfaces' }, true)}
         </div>
       </section>
 

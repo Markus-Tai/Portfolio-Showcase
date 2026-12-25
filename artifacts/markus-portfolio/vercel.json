@@ -1,8 +1,7 @@
 {
   "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/projects", "destination": "/route-pages/projects.html" },
+    { "source": "/projects/bms-cell-monitoring-modules-thermistor", "destination": "/route-pages/projects-bms-cell-monitoring-modules-thermistor.html" },
+    { "source": "/projects/esp32-s3-development-board", "destination": "/route-pages/projects-esp32-s3-development-board.html" }
   ]
 }

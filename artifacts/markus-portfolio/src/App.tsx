@@ -4,6 +4,7 @@ import { Flip } from 'gsap/Flip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   ArrowDownRight,
+  ArrowLeft,
   ArrowUpRight,
   Mail,
   ExternalLink,
@@ -16,7 +17,9 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
-import BmsProject, { bmsCover, bmsPath, bmsTitle, type OpenProjectImage, type ProjectImage } from '@/pages/bms-project';
+import BmsProject, { bmsCover, type OpenProjectImage, type ProjectImage } from '@/pages/bms-project';
+import CaseStudySummary from '@/components/case-study-summary';
+import { bmsCaseStudy, bmsPath, bmsTitle, espCaseStudy, espPath, espTitle, notFoundMetadata, pageMetadata, siteUrl, type PagePath } from '@/portfolio';
 import { Link, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import schematicImage from '@assets/image-9c8f448d-ebc3-4d07-9ed9-de0a30a64cad_1787178496935.png';
 import layoutImage from '@assets/image-37d06da9-ab7d-445e-8187-565c1d2f5ef8_1787178501631.png';
@@ -29,28 +32,27 @@ import hardwareImage from '@assets/image-66100a1c-b435-438e-a237-dc1894d93ecd_17
 
 const queryClient = new QueryClient();
 
-const espPath = '/projects/esp32-s3-development-board';
 
 const projectImages: Record<string, ProjectImage> = {
   schematic: {
     src: schematicImage,
     alt: 'Altium schematic for an ESP32-S3 development board with USB-C, USB to UART, power, buttons, LED, LCD header, and debug header circuits.',
-    label: 'Altium schematic',
+    label: 'Power, USB-to-UART, boot, and display interfaces on the top-level schematic.',
   },
   layout: {
     src: layoutImage,
     alt: 'Altium PCB layout showing routed red and blue traces, component footprints, board outline, and ESP32-S3 module placement.',
-    label: 'PCB routing',
+    label: 'PCB routing and placement around the ESP32-S3 module and its antenna keep-out area.',
   },
   model: {
     src: modelImage,
     alt: 'Altium 3D render of the green custom ESP32-S3 board with USB-C, buttons, headers, antenna module, and labeled components.',
-    label: '3D board model',
+    label: '3D board model showing the USB-C connector, boot and reset buttons, and expansion headers.',
   },
   hardware: {
     src: hardwareImage,
     alt: 'Manufactured custom ESP32-S3 development board connected to a 1.3 inch LCD, displaying an image during hardware bring-up.',
-    label: 'Hardware bring-up',
+    label: 'Bench bring-up with the assembled board driving an image on the external LCD.',
   },
 };
 
@@ -232,9 +234,9 @@ function Lightbox({ selection, onClose }: { selection: ImageSelection | null; on
           alt={image.alt}
           width={selection.thumbnail.naturalWidth || undefined}
           height={selection.thumbnail.naturalHeight || undefined}
-          className="h-auto max-h-[82vh] w-auto max-w-full rounded-xl object-contain shadow-2xl"
+          className="h-auto max-h-[72dvh] sm:max-h-[82dvh] w-auto max-w-full rounded-xl object-contain shadow-2xl"
         />
-        <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--folio-muted)]">
+        <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--folio-muted)]">
           <span className="font-mono uppercase tracking-[0.16em]">{image.label}</span>
           {image.showOriginalLink ? (
             <a href={image.src} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open full-resolution image</a>
@@ -285,7 +287,7 @@ function Navbar() {
       {open && (
         <div className="herbarium-menu herbarium-wrap mt-2 p-3 md:hidden">
           {links.map((link) => (
-            <a key={link.href} href={link.href} onClick={handleNav} className="block rounded-2xl px-4 py-3 text-sm font-semibold text-[var(--foil)] hover:bg-[#e8eee7]" data-testid={`link-mobile-${link.label.toLowerCase()}`}>
+            <a key={link.href} href={link.href} onClick={handleNav} className="block rounded-2xl px-4 py-3 text-sm font-semibold text-[var(--foil)] hover:bg-[var(--folio-panel)]" data-testid={`link-mobile-${link.label.toLowerCase()}`}>
               {link.label}
             </a>
           ))}
@@ -375,7 +377,7 @@ function Hero() {
       <BotanicalFoil composition="hero" />
       <div className="herbarium-poster herbarium-wrap">
         <div ref={intro} className="herbarium-intro">
-          <h1>Hey, I&apos;m Markus.</h1>
+          <h1>Hey, I&apos;m Markus</h1>
           <p className="herbarium-bio">I&apos;m a second-year Electrical Engineering student at UBC interested in hardware and PCB design.</p>
           <div className="herbarium-actions">
             <a href="#projects" className="herbarium-button button-lift" data-testid="link-hero-project">View projects <ArrowDownRight size={16} aria-hidden="true" /></a>
@@ -408,14 +410,14 @@ const specimens = [
     href: bmsPath,
     image: bmsCover,
     context: 'UBC Formula Electric',
-    description: 'Cell voltage and temperature monitoring hardware for the UBC Formula Electric 600 V accumulator.',
+    description: bmsCaseStudy.hook,
   },
   {
-    title: 'Custom Development Board',
+    title: espTitle,
     href: espPath,
     image: projectImages.model,
     context: 'Personal project',
-    description: 'A custom four-layer microcontroller development board for prototyping embedded hardware.',
+    description: espCaseStudy.hook,
   },
 ];
 
@@ -467,9 +469,13 @@ function Esp32Project({ onOpen }: { onOpen: OpenProjectImage }) {
 
   return (
     <article className="herbarium-wrap project-document">
+      <Link href="/projects" className="project-back-link mb-5 inline-flex min-h-11 items-center gap-2.5">
+        <ArrowLeft size={17} strokeWidth={1.6} className="shrink-0" aria-hidden="true" />
+        <span>All projects</span>
+      </Link>
       <header className="pb-12 pt-12 sm:pb-16 sm:pt-20">
-        <Link href="/projects" className="text-sm font-semibold text-[var(--foil)] underline underline-offset-4">All projects</Link>
-        <h1 className="mt-6 max-w-5xl text-5xl font-bold leading-[0.95] tracking-[-0.07em] sm:text-7xl">Custom ESP32-S3 Development Board</h1>
+        <h1 className="mt-6 max-w-5xl text-5xl font-bold leading-[0.95] tracking-[-0.07em] sm:text-7xl">{espTitle}</h1>
+        <CaseStudySummary {...espCaseStudy} />
         <dl className="mt-8">
           <dt className="font-mono text-sm uppercase text-[var(--folio-muted)]">Duration</dt>
           <dd className="mt-1 font-semibold">June 2026 – August 2026</dd>
@@ -560,7 +566,7 @@ function Contact() {
             <p className="mt-5 max-w-xs text-lg leading-8 text-[var(--folio-copy)]">I’m always open to connecting, collaborating, and exploring new opportunities.</p>
           </div>
           <div>
-             <h2 className="max-w-3xl text-5xl font-bold leading-[0.9] tracking-[-0.075em] text-[var(--ink)] sm:text-7xl">Let&apos;s build<br /><span className="text-[var(--foil)]">something.</span></h2>
+             <h2 className="max-w-3xl text-5xl font-bold leading-[0.9] tracking-[-0.075em] text-[var(--ink)] sm:text-7xl">Let&apos;s build<br /><span className="text-[var(--foil)]">something</span></h2>
             <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <a href="mailto:markust0112@gmail.com" className="group inline-flex items-center justify-between gap-4 rounded-full bg-[var(--sage)] px-5 py-4 text-base font-semibold leading-normal sm:text-lg text-[var(--paper)] transition-transform hover:-translate-y-1 sm:justify-start" data-testid="link-contact-email">
                 <span className="flex min-w-0 items-center gap-2 sm:gap-3"><Mail size={16} strokeWidth={1.5} className="shrink-0" aria-hidden="true" /><span className="min-w-0 break-all lining-nums">markust0112@gmail.com</span></span>
@@ -592,6 +598,10 @@ function Footer() {
 }
 
 function Home() {
+  useLayoutEffect(() => {
+    const anchor = window.location.hash.slice(1);
+    document.getElementById(anchor)?.scrollIntoView({ behavior: 'instant' });
+  }, []);
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
     let active = true;
@@ -686,6 +696,34 @@ function Router() {
 
 function RoutedErrorBoundary({ children }: { children: ReactNode }) {
   const [location] = useLocation();
+  useEffect(() => {
+    const path = (location.replace(/\/$/, '') || '/') as PagePath;
+    const knownPage = Object.hasOwn(pageMetadata, path);
+    const metadata = knownPage ? pageMetadata[path] : notFoundMetadata;
+    document.title = metadata.title;
+    for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
+      document.querySelector(selector)?.setAttribute('content', metadata.title);
+    }
+    for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+      document.querySelector(selector)?.setAttribute('content', metadata.description);
+    }
+    document.querySelector('meta[name="robots"]')?.setAttribute('content', knownPage ? 'index, follow' : 'noindex');
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    const ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+
+    if (knownPage) {
+      const url = siteUrl + path;
+      const link = canonical ?? document.head.appendChild(document.createElement('link'));
+      link.rel = 'canonical';
+      link.href = url;
+      const meta = ogUrl ?? document.head.appendChild(document.createElement('meta'));
+      meta.setAttribute('property', 'og:url');
+      meta.content = url;
+    } else {
+      canonical?.remove();
+      ogUrl?.remove();
+    }
+  }, [location]);
   return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>;
 }
 

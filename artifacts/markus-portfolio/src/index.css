@@ -537,3 +537,10 @@ body { min-width: 320px; background: #f6f3eb; }
 @media (width < 42rem) {
   .herbarium-hero > .botanical-foil { right: -9rem; top: 5rem; width: 30rem; opacity: 0.28; }
 }
+.project-back-link {
+  color: var(--foil);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.project-back-link:hover { color: var(--ink); }
