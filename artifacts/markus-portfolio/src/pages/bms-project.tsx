@@ -117,7 +117,7 @@ const thermistorTopics: Topic[] = [
 
 const sectionClass = 'border-t border-[var(--hairline)] py-12 sm:py-16';
 const headingClass = 'text-3xl font-bold tracking-tight sm:text-4xl';
-const bodyClass = 'text-base leading-7 text-[var(--folio-copy)]';
+const bodyClass = 'text-lg leading-relaxed text-[var(--folio-copy)] sm:text-xl';
 
 export default function BmsProject({ ImageButton, onOpen }: {
   ImageButton: ComponentType<{ image: ProjectImage; onOpen: OpenProjectImage; className?: string }>;
@@ -135,7 +135,7 @@ export default function BmsProject({ ImageButton, onOpen }: {
             <span>Image placeholder</span>
           </div>
         )}
-        <figcaption className="mt-3 text-sm text-[var(--folio-muted)]">{caption}</figcaption>
+        <figcaption className="mt-3 text-base leading-snug text-[var(--folio-muted)] sm:text-lg">{caption}</figcaption>
       </figure>
     );
   }
@@ -165,7 +165,7 @@ export default function BmsProject({ ImageButton, onOpen }: {
           <p>The cell monitoring modules and thermistor PCBs are part of UBC Formula Electric’s custom battery management system for its 600 V accumulator. This project revises the previous generation of both boards.</p>
           <p>The modules use ADBMS6830B battery monitoring ICs for individual cell voltage monitoring and passive cell balancing. They are daisy-chained over isoSPI and interface with the BMS Core board. Thermistors provide temperature sensing throughout the accumulator.</p>
         </div>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2">{gallery.map((figure) => renderFigure(figure, true))}</div>
+        <div className="mt-8 grid gap-6 sm:grid-cols-2">{gallery.map((figure) => renderFigure(figure))}</div>
       </section>
 
       <section className={sectionClass}>
@@ -173,8 +173,8 @@ export default function BmsProject({ ImageButton, onOpen }: {
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {summary.map(({ title, items }) => (
             <section key={title} className="project-notes p-5">
-              <h3 className="text-lg font-semibold">{title}</h3>
-              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-[var(--folio-copy)]">
+              <h3 className="text-xl font-bold sm:text-2xl">{title}</h3>
+              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-[var(--folio-copy)] sm:text-lg">
                 {items.map((item) => <li key={item}>{item}</li>)}
               </ul>
             </section>
@@ -188,11 +188,11 @@ export default function BmsProject({ ImageButton, onOpen }: {
       ].map(({ title, topics }) => (
         <section key={title} id={title === 'Thermistor' ? 'thermistor' : undefined} className={`scroll-mt-24 ${sectionClass}`}>
           <h2 className={headingClass}>{title}</h2>
-          <div className="mt-6 divide-y divide-[#c5d5c8]">
+          <div className="mt-6 divide-y divide-[var(--hairline)]">
             {topics.map((topic) => (
               <section key={topic.title} className="grid gap-4 py-6 md:grid-cols-2 md:gap-10">
                 <div>
-                  <h3 className="text-xl font-semibold tracking-tight">{topic.title}</h3>
+                  <h3 className="text-2xl font-bold tracking-tight sm:text-[1.7rem]">{topic.title}</h3>
                   <p className={`mt-3 ${bodyClass}`}>{topic.text}</p>
                 </div>
                 {topic.figure && renderFigure(topic.figure)}

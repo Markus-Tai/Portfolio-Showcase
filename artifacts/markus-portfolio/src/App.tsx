@@ -92,7 +92,7 @@ function ImageButton({
   return (
     <button
       type="button"
-      className={`image-frame group relative block w-full cursor-zoom-in overflow-hidden rounded-[1.4rem] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#66a48f] focus-visible:ring-offset-4 focus-visible:ring-offset-[#f6f3eb] ${className}`}
+      className={`image-frame group relative block w-full cursor-zoom-in overflow-hidden rounded-[1.4rem] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--foil)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--paper)] ${className}`}
       onClick={() => {
         if (thumbnail.current) onOpen(image, thumbnail.current);
       }}
@@ -100,7 +100,7 @@ function ImageButton({
       aria-label={`Expand ${image.label}`}
     >
       <img ref={thumbnail} src={image.src} alt={image.alt} className="block h-full w-full object-contain" loading="lazy" />
-      <span className="image-frame-label pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-full border border-white/30 bg-[#173c39]/90 px-4 py-2 text-xs text-[#f6f3eb]">
+      <span className="image-frame-label pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-full border border-[var(--hairline)] bg-[var(--paper)] px-4 py-2 text-xs text-[var(--foil)]">
         <span className="font-mono uppercase tracking-[0.12em]">{image.label}</span>
         <Maximize2 size={14} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
       </span>
@@ -205,7 +205,7 @@ function Lightbox({ selection, onClose }: { selection: ImageSelection | null; on
   return (
     <div
       ref={overlay}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#102e2b]/90 p-4 backdrop-blur-xl sm:p-10"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--viewer-backdrop)] p-4 backdrop-blur-xl sm:p-10"
       role="dialog"
       aria-modal="true"
       aria-label={`${image.label} expanded view`}
@@ -219,7 +219,7 @@ function Lightbox({ selection, onClose }: { selection: ImageSelection | null; on
           event.stopPropagation();
           closeViewer();
         }}
-        className="absolute right-5 top-5 z-10 rounded-full border border-[#dce9df]/30 bg-[#173c39]/80 p-3 text-[#f6f3eb] transition-colors hover:bg-[#66a48f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dce9df]"
+        className="absolute right-5 top-5 z-10 rounded-full border border-[var(--hairline)] bg-[var(--folio-panel)] p-3 text-[var(--foil)] transition-colors hover:bg-[var(--foil)] hover:text-[var(--paper)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--foil)]"
         aria-label="Close expanded image"
         data-testid="button-close-lightbox"
       >
@@ -234,7 +234,7 @@ function Lightbox({ selection, onClose }: { selection: ImageSelection | null; on
           height={selection.thumbnail.naturalHeight || undefined}
           className="h-auto max-h-[82vh] w-auto max-w-full rounded-xl object-contain shadow-2xl"
         />
-        <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#dce9df]/75">
+        <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--folio-muted)]">
           <span className="font-mono uppercase tracking-[0.16em]">{image.label}</span>
           {image.showOriginalLink ? (
             <a href={image.src} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open full-resolution image</a>
@@ -454,13 +454,13 @@ function HomeProjects({ indexPage = false }: { indexPage?: boolean }) {
 function Esp32Project({ onOpen }: { onOpen: OpenProjectImage }) {
   const sectionClass = 'border-t border-[var(--hairline)] py-12 sm:py-16';
   const headingClass = 'text-3xl font-bold tracking-tight sm:text-4xl';
-  const bodyClass = 'text-base leading-7 text-[var(--folio-copy)]';
+  const bodyClass = 'text-lg leading-relaxed text-[var(--folio-copy)] sm:text-xl';
 
   function renderFigure(image: ProjectImage, className = 'aspect-[2/1]') {
     return (
       <figure className="min-w-0">
         <ImageButton image={{ ...image, showOriginalLink: true }} onOpen={onOpen} className={className} />
-        <figcaption className="mt-3 text-sm text-[var(--folio-muted)]">{image.label}</figcaption>
+        <figcaption className="mt-3 text-base leading-snug text-[var(--folio-muted)] sm:text-lg">{image.label}</figcaption>
       </figure>
     );
   }
@@ -496,8 +496,8 @@ function Esp32Project({ onOpen }: { onOpen: OpenProjectImage }) {
             { title: 'Project Work', items: ['Schematic design in Altium Designer', 'PCB placement, routing, and 3D review', 'Hardware bring-up with the LCD'] },
           ].map(({ title, items }) => (
             <section key={title} className="project-notes p-5">
-              <h3 className="text-lg font-semibold">{title}</h3>
-              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-[var(--folio-copy)]">
+              <h3 className="text-xl font-bold sm:text-2xl">{title}</h3>
+              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-[var(--folio-copy)] sm:text-lg">
                 {items.map((item) => <li key={item}>{item}</li>)}
               </ul>
             </section>
@@ -507,22 +507,22 @@ function Esp32Project({ onOpen }: { onOpen: OpenProjectImage }) {
 
       <section className={sectionClass}>
         <h2 className={headingClass}>Design and Bring-Up</h2>
-        <div className="mt-6 divide-y divide-[#c5d5c8]">
+        <div className="mt-6 divide-y divide-[var(--hairline)]">
           <section className="py-6">
-            <h3 className="text-xl font-semibold tracking-tight">Schematic Design</h3>
+            <h3 className="text-2xl font-bold tracking-tight sm:text-[1.7rem]">Schematic Design</h3>
             <p className={`mt-3 max-w-3xl ${bodyClass}`}>
               The schematic brings together USB-C power, USB-to-UART communication, 5 V to 3.3 V regulation, boot and reset controls, status LEDs, an LCD interface, and debug access.
             </p>
           </section>
           <section className="py-6">
-            <h3 className="text-xl font-semibold tracking-tight">PCB Layout</h3>
+            <h3 className="text-2xl font-bold tracking-tight sm:text-[1.7rem]">PCB Layout</h3>
             <p className={`mt-3 max-w-3xl ${bodyClass}`}>
               Component placement and routing accounted for power delivery, grounding, signal paths, connector accessibility, and the ESP32 antenna keep-out area. I used the 3D model to check clearances, component orientation, connectors, and silkscreen before fabrication.
             </p>
           </section>
           <section className="grid gap-6 py-6 md:grid-cols-2 md:gap-10">
             <div>
-              <h3 className="text-xl font-semibold tracking-tight">Hardware Bring-Up</h3>
+              <h3 className="text-2xl font-bold tracking-tight sm:text-[1.7rem]">Hardware Bring-Up</h3>
               <p className={`mt-3 ${bodyClass}`}>
                 After fabrication and assembly, I powered the board and connected a 1.3-inch LCD. Getting the display running provided an end-to-end check of the PCB connections, hardware interface, and firmware running on the ESP32-S3.
               </p>
@@ -554,7 +554,7 @@ function Contact() {
     <section id="contact" className="portfolio-contact">
       <BotanicalFoil composition="contact" />
       <div className="herbarium-wrap py-24 sm:py-32">
-        <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-end lg:gap-24">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-end lg:gap-24">
           <div>
             <span className="eyebrow text-[var(--folio-muted)]">Contact</span>
             <p className="mt-5 max-w-xs text-lg leading-8 text-[var(--folio-copy)]">I’m always open to connecting, collaborating, and exploring new opportunities.</p>
@@ -562,14 +562,14 @@ function Contact() {
           <div>
              <h2 className="max-w-3xl text-5xl font-bold leading-[0.9] tracking-[-0.075em] text-[var(--ink)] sm:text-7xl">Let&apos;s build<br /><span className="text-[var(--foil)]">something.</span></h2>
             <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <a href="mailto:markust0112@gmail.com" className="group inline-flex items-center justify-between gap-8 rounded-full bg-[var(--sage)] px-5 py-4 text-sm font-semibold text-[var(--paper)] transition-transform hover:-translate-y-1 sm:justify-start" data-testid="link-contact-email">
-                <span className="flex items-center gap-3"><Mail size={16} strokeWidth={1.5} /> markust0112@gmail.com</span>
-                <ArrowUpRight size={17} strokeWidth={1.5} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <a href="mailto:markust0112@gmail.com" className="group inline-flex items-center justify-between gap-4 rounded-full bg-[var(--sage)] px-5 py-4 text-base font-semibold leading-normal sm:text-lg text-[var(--paper)] transition-transform hover:-translate-y-1 sm:justify-start" data-testid="link-contact-email">
+                <span className="flex min-w-0 items-center gap-2 sm:gap-3"><Mail size={16} strokeWidth={1.5} className="shrink-0" aria-hidden="true" /><span className="min-w-0 break-all lining-nums">markust0112@gmail.com</span></span>
+                <ArrowUpRight size={17} strokeWidth={1.5} className="shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
-              <a href="https://www.linkedin.com/in/markus-tai/" target="_blank" rel="noreferrer" className="group inline-flex items-center justify-between gap-8 rounded-full border border-[var(--hairline)] px-5 py-4 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--foil)] sm:justify-start" data-testid="link-contact-linkedin">
+              <a href="https://www.linkedin.com/in/markus-tai/" target="_blank" rel="noreferrer" className="group inline-flex items-center justify-between gap-4 rounded-full border border-[var(--hairline)] px-5 py-4 text-base font-semibold leading-normal sm:text-lg text-[var(--ink)] transition-colors hover:border-[var(--foil)] sm:justify-start" data-testid="link-contact-linkedin">
                 LinkedIn <ExternalLink size={16} strokeWidth={1.5} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
-              <a href="https://github.com/Markus-Tai" target="_blank" rel="noreferrer" className="group inline-flex items-center justify-between gap-8 rounded-full border border-[var(--hairline)] px-5 py-4 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--foil)] sm:justify-start" data-testid="link-contact-github">
+              <a href="https://github.com/Markus-Tai" target="_blank" rel="noreferrer" className="group inline-flex items-center justify-between gap-4 rounded-full border border-[var(--hairline)] px-5 py-4 text-base font-semibold leading-normal sm:text-lg text-[var(--ink)] transition-colors hover:border-[var(--foil)] sm:justify-start" data-testid="link-contact-github">
                 GitHub <ExternalLink size={16} strokeWidth={1.5} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
             </div>
