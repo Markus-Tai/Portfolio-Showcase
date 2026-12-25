@@ -279,7 +279,7 @@ body { min-width: 320px; background: #f6f3eb; }
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-inline: clamp(1.15rem, 3vw, 2.75rem);
+  width: min(90rem, calc(100% - clamp(2rem, 8vw, 9rem)));
   display: grid;
   align-items: center;
   min-height: clamp(28rem, 46vw, 39rem);
@@ -407,7 +407,7 @@ body { min-width: 320px; background: #f6f3eb; }
   .herbarium-wrap { width: calc(100% - 2rem); }
   .herbarium-hero { padding-top: 5.5rem; padding-bottom: 2.25rem; }
   .specimen-grid { grid-template-columns: minmax(0, 1fr); }
-  .herbarium-poster { min-height: 27rem; }
+  .herbarium-poster { width: calc(100% - 2rem); min-height: 27rem; }
   .botanical-foil { top: 5rem; right: -9rem; width: 30rem; opacity: 0.30; }
   .herbarium-section { padding-block: 2.5rem; }
 }
