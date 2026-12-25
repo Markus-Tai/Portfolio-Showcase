@@ -562,8 +562,8 @@ function Contact() {
       <div className="herbarium-wrap py-24 sm:py-32">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-end lg:gap-24">
           <div>
-            <span className="eyebrow text-[var(--folio-muted)]">Contact</span>
-            <p className="mt-5 max-w-xs text-lg leading-8 text-[var(--folio-copy)]">I’m always open to connecting, collaborating, and exploring new opportunities.</p>
+            <span className="font-semibold uppercase tracking-[0.14em] text-[var(--folio-muted)]">Contact</span>
+            <p className="mt-4 max-w-sm text-xl leading-relaxed text-[var(--folio-copy)] sm:text-2xl">I’m always open to connecting, collaborating, and exploring new opportunities.</p>
           </div>
           <div>
              <h2 className="max-w-3xl text-5xl font-bold leading-[0.9] tracking-[-0.075em] text-[var(--ink)] sm:text-7xl">Let&apos;s build<br /><span className="text-[var(--foil)]">something</span></h2>
