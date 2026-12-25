@@ -418,7 +418,13 @@ body { min-width: 320px; background: #f6f3eb; }
 
 .herbarium a:focus-visible { outline-color: var(--foil); }
 .herbarium-bio { color: var(--folio-copy); font-size: 1.25rem; }
-.herbarium-about p { max-width: 42rem; color: var(--folio-copy); }
+.herbarium-about p {
+  max-width: 42rem;
+  margin-top: 1.25rem;
+  color: var(--folio-copy);
+  font-size: 1.2rem;
+  line-height: 1.65;
+}
 .project-document header, .project-notes {
   border: 1px solid var(--hairline);
   background: var(--folio-panel);
@@ -463,7 +469,8 @@ body { min-width: 320px; background: #f6f3eb; }
   top: 38%;
   mask-image: linear-gradient(90deg, black 62%, transparent);
 }
-.botanical-section .herbarium-about { padding-left: min(40vw, 32rem); }
+.botanical-section { padding-block: clamp(3.25rem, 6vw, 5rem); }
+.botanical-section .herbarium-about { padding-left: min(34vw, 27rem); }
 @media (width < 42rem) {
   .botanical-section .botanical-foil { left: -8rem; }
   .botanical-section .herbarium-about { padding-left: 0; }
